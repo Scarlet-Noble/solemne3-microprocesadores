@@ -1,0 +1,22 @@
+name: agente
+# Corre un ciclo del agente. Para la demo se lanza a mano (workflow_dispatch).
+on:
+  workflow_dispatch:
+jobs:
+  agente:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests huggingface_hub
+      - run: python agente/agente.py
+        env:
+          EQUIPO: ${{ vars.EQUIPO }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_DATASET_REPO: ${{ vars.HF_DATASET_REPO }}
+          DRIVE_ENDPOINT_URL: ${{ secrets.DRIVE_ENDPOINT_URL }}
+          DRIVE_ENDPOINT_KEY: ${{ secrets.DRIVE_ENDPOINT_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

@@ -1,0 +1,5 @@
+paho-mqtt>=2.0
+pyserial>=3.5
+jsonschema>=4.0
+requests>=2.31
+huggingface_hub>=0.24

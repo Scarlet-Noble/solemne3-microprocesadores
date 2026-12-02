@@ -1,0 +1,9 @@
+{
+  "_nota": "Copia de referencia: la versión que manda vive en Drive (Agente_eqXX/politicas.json). Límites = los de la ficha.",
+  "acciones_permitidas": { "bomba": ["encender", "apagar"] },
+  "duracion_max_s": 120,
+  "acciones_por_hora": 2,
+  "min_entre_acciones_min": 15,
+  "alertas_por_hora": 4,
+  "vencimiento_orden_s": 300
+}

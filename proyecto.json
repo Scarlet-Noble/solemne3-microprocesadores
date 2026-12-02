@@ -1,0 +1,22 @@
+{
+  "_nota": "Fuente única de la configuración del proyecto. Cambien estos valores al aprobar la ficha (docs/ficha.md). Los valores actuales son el EJEMPLO del PDF (invernadero): reemplácenlos por los de su proyecto.",
+  "equipo": "eqXX",
+  "proyecto": "EJEMPLO: invernadero que se seca los fines de semana",
+  "nodos": {
+    "n1": { "maquina": "raspberry", "variables": { "humedad_suelo_pct": [0, 100], "temp_aire_c": [0, 50] } },
+    "n2": { "maquina": "pc", "variables": { "humedad_suelo_pct": [0, 100], "temp_aire_c": [0, 50] }, "actuador": "bomba" }
+  },
+  "variable_critica": "humedad_suelo_pct",
+  "horizonte_min": 10,
+  "actuador": {
+    "nombre": "bomba",
+    "acciones": ["encender", "apagar"],
+    "duracion_max_s": 120,
+    "estado_seguro": "apagado"
+  },
+  "decision": { "umbral": 30.0, "anticipacion_min": 30 },
+  "limites": { "acciones_por_hora": 2, "min_entre_acciones_min": 15, "alertas_por_hora": 4 },
+  "cluster": { "latido_s": 5, "timeout_lider_s": 15 },
+  "dataset": { "exportar_cada_min": 10 },
+  "orden_manual_manda_min": 10
+}

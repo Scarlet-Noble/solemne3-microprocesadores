@@ -1,0 +1,28 @@
+# ACL de mínimo privilegio (mismo archivo en Raspberry y PC). Rol: Redes y MQTT.
+# Reemplacen eqXX por el número del equipo. Sin contraseñas aquí.
+
+# nodo: publica telemetría y estado; lee solo las órdenes de su actuador y el latido.
+user nodo
+topic write micro/eqXX/nodo/+/telemetria
+topic write micro/eqXX/nodo/+/estado
+topic write micro/eqXX/actuador/+/estado
+topic read micro/eqXX/actuador/+/cmd
+topic read micro/eqXX/cluster/lider
+
+# backend: lee todo y publica órdenes manuales.
+user backend
+topic read micro/eqXX/#
+topic write micro/eqXX/actuador/+/cmd
+
+# agente: SOLO publica órdenes y decisiones (no puede leer la telemetría).
+user agente
+topic write micro/eqXX/actuador/+/cmd
+topic write micro/eqXX/agente/decision
+
+# lider: latido del clúster (lo usa el puente de la máquina líder).
+user lider
+topic readwrite micro/eqXX/cluster/lider
+
+# bridge: enlace Raspberry <-> PC.
+user bridge
+topic readwrite micro/eqXX/#

@@ -1,0 +1,25 @@
+# Secretos: NUNCA al repositorio (descuento de -10 puntos, incluido el historial)
+.env
+*.env
+!.env.example
+broker/passwd
+broker/*.passwd
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Datos locales
+*.db
+*.sqlite
+puente/cola/
+datos/
+
+# Sistema / editores
+.DS_Store
+.vscode/
+.idea/

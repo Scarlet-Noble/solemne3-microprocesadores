@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · Micro eqXX</title>
+  <!-- Rol: Frontend. Sin CDNs: el dashboard debe funcionar sin internet (prueba de caos 4). -->
+</head>
+<body>
+  <h1>Dashboard · Micro eqXX</h1>
+  <div id="aviso" hidden></div> <!-- TODO: aviso de sistema degradado (nodo/broker caído, modo reglas, modo seguro) -->
+  <section id="nodos">TODO: lecturas de cada nodo y nodos en línea</section>
+  <section id="historico">TODO: gráfico histórico de la variable crítica</section>
+  <section id="estado">TODO: líder, predicción, estado del actuador, última decisión del agente con su motivo</section>
+  <section id="manual">TODO: botón de orden manual con confirmación (manda 10 min sobre el agente)</section>
+  <script>
+    // TODO: GET /api/estado y /api/lecturas al cargar; tiempo real con EventSource('/api/stream').
+    fetch('/api/salud').then(r => r.json()).then(s => console.log('salud', s));
+  </script>
+</body>
+</html>

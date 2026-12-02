@@ -1,0 +1,22 @@
+name: entrenamiento
+# Entrena el modelo y aplica la compuerta contra la persistencia.
+# El log debe mostrar el error del modelo y el de la persistencia (evidencia).
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "0 */6 * * *"   # TODO: activar cuando haya dataset
+jobs:
+  entrenar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # para publicar model.json (historial de versiones)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install huggingface_hub
+      - run: python modelo/entrenar.py
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_DATASET_REPO: ${{ vars.HF_DATASET_REPO }}
+      # TODO: si la compuerta aprobó, commitear modelo/model.json (o publicarlo como release).
