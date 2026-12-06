@@ -1,0 +1,18 @@
+# Backend + dashboard como servicio (Raspberry y PC Linux): se levanta solo y se reinicia si cae.
+# Instalar: ajustar User y WorkingDirectory, luego
+#   sudo cp deploy/systemd/micro-*.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now micro-backend micro-puente
+[Unit]
+Description=Micro backend (FastAPI + SQLite + MQTT)
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/solemne3-microprocesadores
+ExecStart=/home/pi/solemne3-microprocesadores/.venv/bin/uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
