@@ -59,6 +59,9 @@ def test_decidir_apaga_al_normalizar():
     memoria = [{"accion": "encender", "ts": iso(ahora - timedelta(minutes=20))}]
     assert agente.decidir(proy, 60.0, memoria, POL, ahora)["accion"] == "apagar"
     assert agente.decidir(proy, 60.0, [], POL, ahora)["accion"] == "ninguna"
+    # Lejos del umbral pero todavía bajando: la acción aún no hace efecto, no se apaga.
+    bajando = agente.proyectar(49.0, -0.2, None, CFG)
+    assert agente.decidir(bajando, 49.0, memoria, POL, ahora)["accion"] == "ninguna"
 
 
 def test_evaluar_anterior():

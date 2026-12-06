@@ -73,7 +73,7 @@ Una misma persona lleva Backend y Frontend. Cada integrante lidera un rol, pero 
 - **Modelo:** workflow `entrenamiento` (manual) o `python modelo/entrenar.py [--csv ... | --sintetico]`. Si gana a la persistencia se commitea `modelo/model.json` y los puentes lo descargan (validando versión, esquema y hash).
 - **Agente:** workflow `agente` (manual) o en el PC: `python agente/agente.py --origen backend --backend http://localhost:8000`. Opciones: `--sin-llm` (caos 7), `--sin-drive`.
 - **Drive:** crear `Agente_eqXX/`, subir `agente/drive/agente.md` y `agente/politicas.json`, y publicar `agente/drive/apps_script.gs` (instrucciones dentro del archivo).
-- **Ensayo completo sin hardware:** [`docs/pruebas-locales.md`](docs/pruebas-locales.md).
+- **Demo sin hardware (un comando):** `bash tools/demo.sh` → `http://localhost:8000` (token `demo`). Levanta broker con ACL, backend, dos puentes simulados, Drive falso y el agente cada minuto; detalle en [`docs/pruebas-locales.md`](docs/pruebas-locales.md).
 
 ### API del backend
 | Ruta | Para qué |

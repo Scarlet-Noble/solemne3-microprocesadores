@@ -1,5 +1,7 @@
 # Ensayo local sin hardware
 
+**Forma rápida:** `bash tools/demo.sh` hace todo lo de abajo en un directorio temporal (Ctrl+C para terminar).
+
 Sirve para probar todo el software en un solo computador antes de tener los Arduino: un broker
 Mosquitto con usuarios y ACL, un backend, dos puentes simulados (Raspberry y PC) y un Drive falso.
 

@@ -203,7 +203,7 @@ def proyectar(actual: float, pendiente: float | None, prediccion: float | None, 
     por_modelo = prediccion is not None and cruza(prediccion, umbral, sentido)
     riesgo = (minutos is not None and minutos <= antic) or por_modelo
     return {"minutos_para_cruzar": minutos, "cruza_por_modelo": por_modelo, "riesgo": riesgo,
-            "umbral": umbral, "sentido": sentido, "anticipacion_min": antic}
+            "umbral": umbral, "sentido": sentido, "anticipacion_min": antic, "pendiente": pendiente}
 
 
 def decidir(proy: dict, actual: float, memoria: list[dict], politicas: dict, ahora: datetime) -> dict:
@@ -223,8 +223,13 @@ def decidir(proy: dict, actual: float, memoria: list[dict], politicas: dict, aho
             motivo = f"el modelo predice cruzar el umbral {proy['umbral']} en {PROYECTO['horizonte_min']} min"
         accion = correctiva
     else:
+        # "Volvió a lo normal": lejos del umbral Y la tendencia ya se alejó de él (la acción hizo efecto).
         margen = abs(proy["umbral"]) * 0.1 + 1
-        normal = (actual > proy["umbral"] + margen) if proy["sentido"] == "bajo" else (actual < proy["umbral"] - margen)
+        pend = proy.get("pendiente") or 0.0
+        if proy["sentido"] == "bajo":
+            normal = actual > proy["umbral"] + margen and pend > 0
+        else:
+            normal = actual < proy["umbral"] - margen and pend < 0
         if ultima and ultima.get("accion") == correctiva and normal:
             return {"accion": segura, "duracion_s": 0, "motivo": f"{VARIABLE} volvió a lo normal ({actual:.1f})", "bloqueo": None}
         return {"accion": "ninguna", "duracion_s": 0, "motivo": f"sin riesgo: {VARIABLE} = {actual:.1f}", "bloqueo": None}
@@ -435,13 +440,13 @@ def correr(args) -> dict:
         "prediccion": pred, "creada": iso(ahora),
         "expira": iso(ahora + timedelta(seconds=int(politicas.get("vencimiento_orden_s", 300)))),
     }
-    if repetida:
-        print(f"[actuar]    corrida repetida ({id_}): mismo id, no se publica otra orden ni se duplica la memoria")
+    if repetida:  # no se publica otra orden ni se reescribe el informe de la corrida original
+        print(f"[actuar]    corrida repetida ({id_}): mismo id, no se publica otra orden ni se duplica nada")
     else:
         drive.escribir("decision.json", json.dumps(decision, ensure_ascii=False, indent=2))
-    drive.escribir(f"informes/{id_}.md", informe_md(contexto))  # mismo nombre → se reemplaza, no se duplica
-    print(f"[actuar]    decision.json e informe {id_} → {'Drive' if drive.activo else 'caché local'}"
-          + (" · alerta enviada" if alerta else ""))
+        drive.escribir(f"informes/{id_}.md", informe_md(contexto))
+        print(f"[actuar]    decision.json e informe {id_} → {'Drive' if drive.activo else 'caché local'}"
+              + (" · alerta enviada" if alerta else ""))
 
     # 6. Recordar
     if not repetida:

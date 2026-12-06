@@ -23,7 +23,7 @@ MOSQ_PASSWD="$(command -v mosquitto_passwd || ls /opt/homebrew/bin/mosquitto_pas
 PUERTO_MQTT="${PUERTO_MQTT:-18830}"
 PUERTO_WEB="${PUERTO_WEB:-8000}"
 AGENTE_CADA_S="${AGENTE_CADA_S:-60}"
-DEMO="$(mktemp -d "${TMPDIR:-/tmp}/micro-demo.XXXXXX")"
+T="${TMPDIR:-/tmp}"; DEMO="$(mktemp -d "${T%/}/micro-demo.XXXXXX")"
 mkdir -p "$DEMO/broker" "$DEMO/drive" "$DEMO/logs" "$DEMO/estado"
 PIDS=()
 
@@ -79,7 +79,7 @@ cat <<EOF
   Pruebas de caos para probar en otra terminal:
     kill \$(cat $DEMO/raspberry.pid)        # caos 2: el PC asume como líder en ~15 s
     pkill -f "mosquitto -c $DEMO"           # caos 3: el puente encola (vuelve a levantarlo: $MOSQ -c $DEMO/broker/m.conf -d)
-    MQTT_PASS_AGENTE=mala ...                # caos 5: ver docs/pruebas-locales.md
+    mosquitto_pub -p $PUERTO_MQTT -u nodo -P demo-nodo -t micro/eqXX/actuador/bomba/cmd -m x   # caos 5: la ACL no la entrega
 
   El agente corre cada $AGENTE_CADA_S s (primera corrida en 90 s). Ctrl+C para terminar.
 
