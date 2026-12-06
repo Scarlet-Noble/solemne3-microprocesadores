@@ -44,7 +44,7 @@ from comun.modelo import cargar_modelo, predecir, remuestrear, ventana_reciente
 from comun.validacion import accion_segura
 
 log = logging.getLogger("agente")
-CACHE = RAIZ / "agente" / "cache"
+CACHE = Path(os.environ.get("AGENTE_CACHE_DIR") or RAIZ / "agente" / "cache")
 VARIABLE = PROYECTO["variable_critica"]
 ACTUADOR = PROYECTO["actuador"]["nombre"]
 TIMEOUT = 20

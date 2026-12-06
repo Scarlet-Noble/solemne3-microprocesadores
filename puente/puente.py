@@ -172,7 +172,7 @@ class Puente:
         self.timeout_lider_s = float(cfg["timeout_lider_s"])
         self.actuador = PROYECTO["nodos"][self.nodo].get("actuador")
         self.simular = simular
-        self.almacen = Almacen(RAIZ / "puente" / "cola" / f"{self.maquina}.db")
+        self.almacen = Almacen(Path(os.environ.get("PUENTE_ESTADO_DIR") or RAIZ / "puente" / "cola") / f"{self.maquina}.db")
         self.db_backend = self._ruta(os.environ.get("DB_PATH", "datos/lecturas.db"))
         self.modelo_destino = self._ruta(os.environ.get("MODELO_PATH", "datos/model.json"))
         self.politicas = cargar_politicas()
