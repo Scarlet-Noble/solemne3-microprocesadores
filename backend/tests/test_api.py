@@ -99,7 +99,7 @@ def test_latido_retenido_no_cuenta_como_vivo():
 
 
 def test_decisiones_del_agente():
-    dec = {"id": "eqXX-20261201T1016", "accion": "encender", "motivo": "cruza el umbral", "modo": "reglas"}
+    dec = {"id": "eq01-20261201T1016", "accion": "encender", "motivo": "cruza el umbral", "modo": "reglas"}
     assert procesar_mensaje(main.db, topico("agente", "decision"), json.dumps(dec).encode()) == "decision"
     r = cliente.get("/api/decisiones")
     assert r.status_code == 200

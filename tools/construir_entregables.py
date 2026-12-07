@@ -82,7 +82,7 @@ ANALISIS = [
 ]
 
 PENDIENTES = [
-    "Ficha: aprobación del docente y número de equipo definitivo (hoy eqXX).",
+    "Ficha: aprobación del docente.",
     "Agente con Google Drive real (Apps Script publicado y carpeta compartida con el docente); las pruebas se hicieron con el Drive falso.",
     "Pruebas 1, 2 y 4 se simularon por software desde la red; en la demo se repiten físicamente.",
     "n2 no tiene sensores propios: si cae la Raspberry también deja de recibir datos (con un segundo Arduino sería independiente).",
@@ -121,7 +121,7 @@ def informe():
     e += [Spacer(1, 4), Paragraph(
         "Un solo Arduino (Nano 33 BLE Sense) conectado a la Raspberry Pi mide y controla el LED. El puente de la Raspberry lo publica en Mosquitto (QoS 1, cola local, Last Will) "
         "y reenvía la telemetría por un enlace LoRa punto a punto (LoRa-E5, 915 MHz, SF7) al PC, cuyo puente la publica como nodo n2. Ambos brokers se enlazan con un bridge sobre "
-        "micro/eqXX/#; cada máquina corre su backend FastAPI con SQLite y el dashboard. El líder (Raspberry, latido cada 5 s, relevo a los 15 s) exporta el dataset a Hugging Face, "
+        "micro/eq01/#; cada máquina corre su backend FastAPI con SQLite y el dashboard. El líder (Raspberry, latido cada 5 s, relevo a los 15 s) exporta el dataset a Hugging Face, "
         "descarga model.json y decision.json y los publica tras validarlos. <b>Cambio respecto de la mínima:</b> el PC no tiene Arduino; recibe a n1 por LoRa, lo que además permite medir la pérdida del enlace.", base)]
     e += [Paragraph("3. Implementación por componente", h2)]
     comp = [

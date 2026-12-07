@@ -9,7 +9,7 @@ flowchart TB
   subgraph Nube["Nube · planes gratuitos"]
     HF["Hugging Face<br/>dataset del equipo"]
     GH["GitHub Actions<br/>pruebas · entrena modelo · corre el agente"]
-    GD["Google Drive<br/>Agente_eqXX: políticas, memoria, informes"]
+    GD["Google Drive<br/>Agente_eq01: políticas, memoria, informes"]
     HF -- lee --> GH -- escribe --> GD
   end
   subgraph Lab["Red del laboratorio · solo conexiones salientes"]
@@ -29,16 +29,16 @@ flowchart TB
   GD -- decision.json --> RPI
 ```
 
-## Tópicos MQTT (`eqXX` = número de equipo)
+## Tópicos MQTT (`eq01` = número de equipo)
 
 | Tópico | Publica | Se suscribe | QoS | Retenido |
 |---|---|---|---|---|
-| `micro/eqXX/nodo/{id}/telemetria` | Puente de cada nodo | Backend | 1 | No |
-| `micro/eqXX/nodo/{id}/estado` | Puente de cada nodo (Last Will `offline`) | Backend | 1 | Sí |
-| `micro/eqXX/cluster/lider` | Máquina líder, latido cada 5 s | Respaldo, backend | 1 | Sí |
-| `micro/eqXX/actuador/{nombre}/cmd` | Puente del líder (agente) y backend (manual) | Nodo con el actuador | 1 | No |
-| `micro/eqXX/actuador/{nombre}/estado` | Nodo con el actuador | Backend | 1 | Sí |
-| `micro/eqXX/agente/decision` | Puente del líder | Backend | 1 | No |
+| `micro/eq01/nodo/{id}/telemetria` | Puente de cada nodo | Backend | 1 | No |
+| `micro/eq01/nodo/{id}/estado` | Puente de cada nodo (Last Will `offline`) | Backend | 1 | Sí |
+| `micro/eq01/cluster/lider` | Máquina líder, latido cada 5 s | Respaldo, backend | 1 | Sí |
+| `micro/eq01/actuador/{nombre}/cmd` | Puente del líder (agente) y backend (manual) | Nodo con el actuador | 1 | No |
+| `micro/eq01/actuador/{nombre}/estado` | Nodo con el actuador | Backend | 1 | Sí |
+| `micro/eq01/agente/decision` | Puente del líder | Backend | 1 | No |
 
 ## Mensajes
 

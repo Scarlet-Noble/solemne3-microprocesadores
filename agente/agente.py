@@ -1,6 +1,6 @@
 """Agente del proyecto (reglas, sin LLM obligatorio). Rol: Datos y agente.
 
-Se define y recuerda en Google Drive (carpeta Agente_eqXX/: agente.md,
+Se define y recuerda en Google Drive (carpeta Agente_eq01/: agente.md,
 politicas.json, memoria.jsonl, informes/). Corre en GitHub Actions
 (workflow_dispatch) o en el PC. Ciclo:
   1. Observar: datos recientes (Hugging Face, el backend local o CSV) +

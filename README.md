@@ -1,14 +1,15 @@
-# Solemne 3 · Microprocesadores — Equipo eqXX
+# Solemne 3 · Microprocesadores — Equipo eq01
 
 Arquitectura IoT con agente aplicada a nuestro proyecto: los Arduino **miden**, la Raspberry y el PC **transmiten** por MQTT, el backend **guarda y muestra**, un modelo entrenado en GitHub Actions **predice**, un agente definido en Google Drive **decide y actúa**, y el sistema **resiste** las pruebas de caos sin reinicios manuales.
 
 > **Estado:** el software está implementado y probado de punta a punta en local (puente, backend, dashboard, modelo, agente, Apps Script, workflows; ver [`docs/pruebas-locales.md`](docs/pruebas-locales.md)). Falta lo que depende del equipo: ficha aprobada → `proyecto.json`, sensores reales en `firmware/`, número de equipo, cuentas/secretos y las pruebas de caos con hardware.
-> **Entrega:** 10-12-2026 · tag `v1.0` + carpeta `Agente_eqXX/` en Drive · demo y defensa de 15 min.
+> **Entrega:** 10-12-2026 · tag `v1.0` + carpeta `Agente_eq01/` en Drive · demo y defensa de 15 min.
 
 ## Empezar aquí
+0. **Equipo: empiecen por [`docs/PARA-EL-EQUIPO.md`](docs/PARA-EL-EQUIPO.md)** (estado, qué revisar y qué falta para el informe y la presentación).
 1. Lean [`docs/requisitos.md`](docs/requisitos.md) (resumen del enunciado como checklist, con la rúbrica).
 2. Completen y hagan aprobar la ficha: [`docs/ficha.md`](docs/ficha.md). Luego copien los valores a [`proyecto.json`](proyecto.json) (hoy tiene el **ejemplo del invernadero** del enunciado).
-3. Reemplacen `eqXX` por el número del equipo en `proyecto.json`, `broker/acl`, `broker/mosquitto-*.conf` y `.env`.
+3. El número de equipo es `eq01` (ya aplicado en `proyecto.json`, `broker/acl`, `broker/mosquitto-*.conf` y `.env`).
 4. Tomen los issues de su rol y sigan [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Arquitectura
@@ -27,12 +28,12 @@ Arduino n1 ──USB──► Raspberry Pi (líder) ◄──bridge MQTT + latid
 
 | Tópico | Publica | Se suscribe | QoS | Retenido |
 |---|---|---|---|---|
-| `micro/eqXX/nodo/{id}/telemetria` | Puente de cada nodo | Backend | 1 | No |
-| `micro/eqXX/nodo/{id}/estado` | Puente (Last Will `offline`) | Backend | 1 | Sí |
-| `micro/eqXX/cluster/lider` | Líder, latido cada 5 s | Respaldo, backend | 1 | Sí |
-| `micro/eqXX/actuador/{nombre}/cmd` | Puente del líder (agente), backend (manual) | Nodo con actuador | 1 | No |
-| `micro/eqXX/actuador/{nombre}/estado` | Nodo con actuador | Backend | 1 | Sí |
-| `micro/eqXX/agente/decision` | Puente del líder | Backend | 1 | No |
+| `micro/eq01/nodo/{id}/telemetria` | Puente de cada nodo | Backend | 1 | No |
+| `micro/eq01/nodo/{id}/estado` | Puente (Last Will `offline`) | Backend | 1 | Sí |
+| `micro/eq01/cluster/lider` | Líder, latido cada 5 s | Respaldo, backend | 1 | Sí |
+| `micro/eq01/actuador/{nombre}/cmd` | Puente del líder (agente), backend (manual) | Nodo con actuador | 1 | No |
+| `micro/eq01/actuador/{nombre}/estado` | Nodo con actuador | Backend | 1 | Sí |
+| `micro/eq01/agente/decision` | Puente del líder | Backend | 1 | No |
 
 ## Estructura y roles
 
@@ -82,7 +83,7 @@ Una misma persona lleva Backend y Frontend. Cada integrante lidera un rol, pero 
 - **Pruebas:** `python -m pytest -q` (API, puente, modelo y agente; también corren en GitHub Actions).
 - **Modelo:** workflow `entrenamiento` (manual) o `python modelo/entrenar.py [--csv ... | --sintetico]`. Si gana a la persistencia se commitea `modelo/model.json` y los puentes lo descargan (validando versión, esquema y hash).
 - **Agente:** workflow `agente` (manual) o en el PC: `python agente/agente.py --origen backend --backend http://localhost:8000`. Opciones: `--sin-llm` (caos 7), `--sin-drive`.
-- **Drive:** crear `Agente_eqXX/`, subir `agente/drive/agente.md` y `agente/politicas.json`, y publicar `agente/drive/apps_script.gs` (instrucciones dentro del archivo).
+- **Drive:** crear `Agente_eq01/`, subir `agente/drive/agente.md` y `agente/politicas.json`, y publicar `agente/drive/apps_script.gs` (instrucciones dentro del archivo).
 - **Demo sin hardware (un comando):** `bash tools/demo.sh` → `http://localhost:8000` (token `demo`). Levanta broker con ACL, backend, dos puentes simulados, Drive falso y el agente cada minuto; detalle en [`docs/pruebas-locales.md`](docs/pruebas-locales.md).
 
 ### API del backend

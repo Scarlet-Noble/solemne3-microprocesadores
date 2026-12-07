@@ -1,14 +1,14 @@
 /**
- * Apps Script del agente: escribe y lee SOLO en la carpeta Agente_eqXX/ de Drive.
+ * Apps Script del agente: escribe y lee SOLO en la carpeta Agente_eq01/ de Drive.
  * Rol: Datos y agente.
  *
  * Instalación (una vez, con la cuenta dueña de la carpeta):
- *  1. Drive → crear la carpeta Agente_eqXX/ con agente.md y politicas.json
+ *  1. Drive → crear la carpeta Agente_eq01/ con agente.md y politicas.json
  *     (copias en agente/drive/agente.md y agente/politicas.json).
  *  2. script.google.com → Nuevo proyecto → pegar este archivo.
  *  3. Configuración del proyecto → Propiedades del script:
  *       CLAVE       = una clave larga y aleatoria (la misma que DRIVE_ENDPOINT_KEY)
- *       CARPETA_ID  = el id de Agente_eqXX/ (lo que va después de /folders/ en la URL)
+ *       CARPETA_ID  = el id de Agente_eq01/ (lo que va después de /folders/ en la URL)
  *  4. Implementar → Nueva implementación → Aplicación web:
  *       Ejecutar como: Yo · Quién tiene acceso: Cualquier usuario
  *     La URL /exec resultante va en DRIVE_ENDPOINT_URL (GitHub Secrets y .env).

@@ -1,6 +1,6 @@
 {
-  "_nota": "Fuente única de la configuración del proyecto. Valores según docs/ficha.md (pendiente de aprobación del docente). Falta reemplazar eqXX por el número del equipo.",
-  "equipo": "eqXX",
+  "_nota": "Fuente única de la configuración del proyecto. Valores según docs/ficha.md (pendiente de aprobación del docente).",
+  "equipo": "eq01",
   "proyecto": "Globo con enlace LoRa: alerta anticipada de temperatura alta",
   "nodos": {
     "n1": {

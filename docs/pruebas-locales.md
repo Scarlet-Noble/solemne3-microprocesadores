@@ -40,7 +40,7 @@ python agente/agente.py --origen backend --backend http://localhost:8000 --sin-l
 | Caos 2: matar el puente de la Raspberry | El PC asumió como líder ~10 s después; Last Will `offline` en n1 |
 | Caos 3: detener Mosquitto 20 s | 10 mensajes en cola; al volver se reenviaron sin saltos en `seq` |
 | Agente → `decision.json` → líder | `sin_accion` / `aceptada` (orden a n2) / `rechazada` (duracion 3000 s, caos 10 del laboratorio) |
-| Informe y memoria en Drive (falso) | `informes/eqXX-<fecha>.md` y `memoria.jsonl` escritos; corrida repetida no duplica |
+| Informe y memoria en Drive (falso) | `informes/eq01-<fecha>.md` y `memoria.jsonl` escritos; corrida repetida no duplica |
 
 Las pruebas con hardware real (USB desconectado, apagar la máquina, cortar internet) se registran en
 [`pruebas-caos.md`](pruebas-caos.md).

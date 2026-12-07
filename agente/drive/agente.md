@@ -1,6 +1,6 @@
-# Agente eqXX
+# Agente eq01
 
-> Copia de referencia de `Agente_eqXX/agente.md` en Drive. Actualicen los valores al aprobar la ficha.
+> Copia de referencia de `Agente_eq01/agente.md` en Drive. Actualicen los valores al aprobar la ficha.
 
 ## Objetivo
 Vigilar la variable crítica del proyecto (`humedad_suelo_pct` en el ejemplo del invernadero) y

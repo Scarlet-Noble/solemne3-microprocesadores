@@ -1,6 +1,6 @@
 # Requisitos de la Solemne 3 (resumen del enunciado)
 
-Entrega: **10-12-2026** — repositorio con tag `v1.0` + carpeta `Agente_eqXX/` de Drive compartida con el docente (lector).
+Entrega: **10-12-2026** — repositorio con tag `v1.0` + carpeta `Agente_eq01/` de Drive compartida con el docente (lector).
 Demostración y defensa: 15 min por equipo. Solo software libre y planes gratuitos (si pide tarjeta, no se usa).
 El enunciado completo es el PDF `Solemne_3_Microprocesadores.pdf` (no se sube al repo).
 
@@ -21,7 +21,7 @@ Marquen cada casilla con el PR que la cumple. Las marcadas [x] tienen el **softw
 - [ ] Usuarios `nodo`, `backend`, `agente` con mínimo privilegio
 - [x] Persistencia activada y Last Will en cada puente
 - [x] Puente serie→MQTT en Python (paho-mqtt): agrega `ts`, cola local si el broker no responde
-- [ ] Bridge de Mosquitto Raspberry↔PC para `micro/eqXX/#`
+- [ ] Bridge de Mosquitto Raspberry↔PC para `micro/eq01/#`
 - [ ] Evidencia: `mosquitto.conf` + ACL sin contraseñas; pruebas de caos 1, 3 y 5
 
 ## 3. Clúster y redundancia — 15 pts
@@ -48,7 +48,7 @@ Marquen cada casilla con el PR que la cumple. Las marcadas [x] tienen el **softw
 - [ ] Evidencia: log del workflow con ambos errores e historial de `model.json`
 
 ## 7. Agente (`agente/`) — 15 pts
-- [ ] Carpeta Drive `Agente_eqXX/`: `agente.md`, `politicas.json`, `memoria.jsonl`, `informes/`
+- [ ] Carpeta Drive `Agente_eq01/`: `agente.md`, `politicas.json`, `memoria.jsonl`, `informes/`
 - [x] `agente/agente.py` en GitHub Actions (`workflow_dispatch`) o en el PC
 - [x] Ciclo: observa → proyecta → decide (reglas, sin LLM) → actúa → recuerda si acertó
 - [x] Deja `decision.json`; el puente del líder la valida contra `politicas.json` y publica en `actuador/{nombre}/cmd`

@@ -1,4 +1,4 @@
-# Ficha del proyecto — Equipo eqXX (borrador)
+# Ficha del proyecto — Equipo eq01 (borrador)
 
 > Se entrega **antes de construir** y el docente la aprueba. Al aprobarla, copien los valores a `proyecto.json`.
 > Si el proyecto no tiene un actuador natural, usen un LED, buzzer o servo que represente la acción, justificándolo aquí.

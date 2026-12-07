@@ -1,14 +1,14 @@
 # Google Drive del agente
 
-Carpeta `Agente_eqXX/` en Drive (compartida con el docente como **lector**):
+Carpeta `Agente_eq01/` en Drive (compartida con el docente como **lector**):
 
 ```
-Agente_eqXX/
+Agente_eq01/
 ├── agente.md        descripción del proyecto y la decisión de la ficha
 ├── politicas.json   guardarraíles (la copia de referencia está en agente/politicas.json)
 ├── memoria.jsonl    una línea por decisión: qué decidió, qué pasó, si acertó
 ├── decision.json    última decisión (la descarga el puente del líder)
-└── informes/        un informe por decisión, id determinista: eqXX-YYYYMMDDTHHMM
+└── informes/        un informe por decisión, id determinista: eq01-YYYYMMDDTHHMM
 ```
 
 El agente escribe a través de un **Apps Script publicado como aplicación web** con una clave
