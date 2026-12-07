@@ -22,3 +22,18 @@ jobs:
           sketch-paths: |
             - firmware/nodo_sensores
             - firmware/nodo_actuador
+  firmware-n1:
+    # Nodo real: Arduino Nano 33 BLE Sense (sensores + LED de alerta).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: arduino:mbed_nano:nano33ble
+          platforms: |
+            - name: arduino:mbed_nano
+          libraries: |
+            - name: Arduino_HTS221
+            - name: Arduino_LPS22HB
+          sketch-paths: |
+            - firmware/nodo_n1
