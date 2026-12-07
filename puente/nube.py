@@ -74,10 +74,12 @@ def exportar_dataset(db_path: Path, almacen, ahora: datetime) -> int:
         if contenido.count(b"\n") <= 1:
             continue  # solo encabezado
         huella = hashlib.sha256(contenido).hexdigest()
-        clave = f"hf_sha:{dia.isoformat()}"
+        maquina = os.environ.get("MAQUINA", "raspberry")
+        clave = f"hf_sha:{maquina}:{dia.isoformat()}"
         if almacen.obtener(clave) == huella:
             continue
-        ruta = f"data/{equipo()}/{dia.isoformat()}.csv"
+        # Un archivo por máquina: si el respaldo asume como líder con una base más corta, no pisa el del otro.
+        ruta = f"data/{equipo()}/{dia.isoformat()}-{maquina}.csv"
         api.upload_file(path_or_fileobj=contenido, path_in_repo=ruta, repo_id=repo, repo_type="dataset",
                         commit_message=f"{equipo()}: dataset {dia.isoformat()} ({huella[:8]})")
         almacen.poner(clave, huella)

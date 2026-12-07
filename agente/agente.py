@@ -133,14 +133,17 @@ def datos_backend(url: str, horas: float = 3) -> list[tuple[float, float, str]]:
 def datos_csv(rutas: list[Path]) -> list[tuple[float, float, str]]:
     import csv
 
-    puntos = []
+    puntos, vistos = [], set()
     for ruta in rutas:
         with open(ruta, newline="", encoding="utf-8") as f:
             for fila in csv.DictReader(f):
                 try:
-                    puntos.append((parse_iso(fila["ts"]).timestamp(), float(fila[VARIABLE]), fila["nodo"]))
+                    p = (parse_iso(fila["ts"]).timestamp(), float(fila[VARIABLE]), fila["nodo"])
                 except (KeyError, ValueError):
                     continue
+                if (p[0], p[2]) not in vistos:  # las dos máquinas exportan las mismas lecturas
+                    vistos.add((p[0], p[2]))
+                    puntos.append(p)
     return puntos
 
 
@@ -151,7 +154,7 @@ def datos_hf() -> list[tuple[float, float, str]]:
     if not repo:
         raise RuntimeError("falta HF_DATASET_REPO")
     hoy = datetime.now(timezone.utc).date()
-    patrones = [f"data/{equipo()}/{(hoy - timedelta(days=d)).isoformat()}.csv" for d in (0, 1)]
+    patrones = [f"data/{equipo()}/{(hoy - timedelta(days=d)).isoformat()}*.csv" for d in (0, 1)]
     carpeta = snapshot_download(repo_id=repo, repo_type="dataset", token=os.environ.get("HF_TOKEN") or None,
                                 allow_patterns=patrones)
     return datos_csv(sorted(Path(carpeta).glob(f"data/{equipo()}/*.csv")))
