@@ -27,9 +27,9 @@ if MM:
           f"{MM['pers']} °C de la persistencia en validación ({MM['mejora']} % de mejora). El puente lo descarga y valida "
           "versión, esquema y hash antes de usarlo.")
 else:
-    Q3 = ("No, con los datos disponibles. En el entrenamiento del 07-12 (101 ejemplos, 2 nodos, horizonte de 10 min) el MAE del modelo fue 0,196 °C "
-          "contra 0,125 °C de la persistencia, así que la compuerta no publicó model.json y se mantiene la persistencia más tendencia lineal. "
-          "En ~1,5 h la temperatura casi no varió (≈28 °C): suponer que no cambia ya es muy buena predicción y el ridge sobreajusta el ruido del sensor. "
+    Q3 = ("No, con los datos disponibles. Se entrenó dos veces el 07-12 (horizonte de 10 min, 2 nodos): con 101 ejemplos el MAE del modelo fue 0,196 °C contra "
+          "0,125 °C de la persistencia, y con 108 ejemplos 0,286 °C contra 0,112 °C. La compuerta no publicó model.json en ninguna y se mantiene la persistencia más "
+          "tendencia lineal. En ~1,5 h la temperatura casi no varió (≈28 °C): suponer que no cambia ya es muy buena predicción y el ridge sobreajusta el ruido del sensor. "
           "Hace falta mayor rango de temperatura y más horas de datos; la compuerta evitó instalar un modelo peor.")
 
 TITULO = "Solemne 3 — Microprocesadores: arquitectura IoT con agente"
@@ -190,7 +190,7 @@ def presentacion():
     slide("3 · Guardar y mostrar", ["FastAPI + SQLite en ambas máquinas; /api/estado, /lecturas, /decisiones, /stream, orden manual con token",
           "Dashboard en vivo con aviso de sistema degradado y botón de orden manual con confirmación", "Más de 40 pruebas automáticas en GitHub Actions"])
     slide("4 · Predecir", ["El líder exporta el dataset a Hugging Face cada 10 min", "GitHub Actions entrena un ridge y solo publica model.json si gana a la persistencia",
-          (f"Resultado: MAE {MM['modelo']} vs {MM['pers']} (persistencia)" if MM else "Resultado: MAE modelo 0,196 vs persistencia 0,125 → la compuerta no lo publicó")])
+          (f"Resultado: MAE {MM['modelo']} vs {MM['pers']} (persistencia)" if MM else "Resultado (108 ejemplos): MAE modelo 0,286 vs persistencia 0,112 → la compuerta no lo publicó")])
     slide("5 · Decidir y actuar: el agente", ["Reglas sin LLM: observa → proyecta → decide → actúa → recuerda",
           "Prueba real: tendencia 0,085 °C/min, cruce en 10,2 min → «encender 120 s» → LED encendido",
           "Guardarraíles: 4 acciones/h, 5 min entre acciones, máximo 300 s; nunca toca firmware ni umbrales"])

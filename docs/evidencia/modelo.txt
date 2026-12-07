@@ -7,3 +7,11 @@ NO PUBLICADO: el modelo no le gana a la persistencia; se mantiene el model.json 
 Lectura: en ~1,5 h de datos la temperatura casi no varió (≈28 °C), así que «suponer que no cambia» ya es muy buena predicción
 y el ridge sobreajusta el ruido del sensor. La compuerta cumplió su función: no instaló un modelo peor que la persistencia.
 Para que el modelo tenga algo que aprender hace falta un rango mayor de temperatura (calentar/enfriar el sensor) y más horas de datos.
+
+# Repetición (2026-12-07 ~18:05Z), tras forzar una exportación nueva de la Raspberry (CSV de 122 057 bytes)
+[datos] origen: Hugging Face (1 CSV) · nodos: 2 · ejemplos: 108 (paso 60 s, 10 lags, horizonte 10 pasos = 10 min)
+[error] MAE modelo       = 0.2855  (ridge, alpha=0.01)
+[error] MAE persistencia = 0.1117
+NO PUBLICADO: el modelo no le gana a la persistencia; se mantiene el model.json anterior
+
+Resumen: 101 ejemplos → modelo 0.1960 vs persistencia 0.1246; 108 ejemplos → modelo 0.2855 vs persistencia 0.1117. La temperatura siguió en ≈28 °C.
