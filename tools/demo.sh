@@ -79,7 +79,7 @@ cat <<EOF
   Pruebas de caos para probar en otra terminal:
     kill \$(cat $DEMO/raspberry.pid)        # caos 2: el PC asume como líder en ~15 s
     pkill -f "mosquitto -c $DEMO"           # caos 3: el puente encola (vuelve a levantarlo: $MOSQ -c $DEMO/broker/m.conf -d)
-    mosquitto_pub -p $PUERTO_MQTT -u nodo -P demo-nodo -t micro/eqXX/actuador/bomba/cmd -m x   # caos 5: la ACL no la entrega
+    mosquitto_pub -p $PUERTO_MQTT -u nodo -P demo-nodo -t micro/eq01/actuador/bomba/cmd -m x   # caos 5: la ACL no la entrega
 
   El agente corre cada $AGENTE_CADA_S s (primera corrida en 90 s). Ctrl+C para terminar.
 

@@ -11,7 +11,7 @@ Tener a mano: el token de la orden manual (`API_TOKEN` del `.env`), `docs/prueba
 | 0:45 | **Medir:** el Nano lee temperatura, humedad y presión; JSON por USB serie | `ssh kali@kali.local 'cat /dev/ttyACM0'` (Ctrl+C) |
 | 1:15 | **Transmitir/guardar/mostrar:** n1 y n2 en el dashboard, líder = raspberry, gráfico de `temp_c` | dashboard |
 | 2:00 | **Predecir:** la predicción y el origen (persistencia o modelo con su versión); workflow `entrenamiento` con los dos errores | dashboard + GitHub Actions |
-| 2:45 | **Decidir y actuar:** calentar el sensor con la mano; el agente proyecta el cruce de 30 °C, publica `decision.json`, el LED rojo del Nano se enciende y queda el informe | `ssh kali@kali.local 'sudo systemctl start micro-agente'`; carpeta `Agente_eqXX/informes/` |
+| 2:45 | **Decidir y actuar:** calentar el sensor con la mano; el agente proyecta el cruce de 30 °C, publica `decision.json`, el LED rojo del Nano se enciende y queda el informe | `ssh kali@kali.local 'sudo systemctl start micro-agente'`; carpeta `Agente_eq01/informes/` |
 | 4:00 | **Orden manual:** botón del dashboard con confirmación; manda 10 min sobre el agente | dashboard |
 
 ## Pruebas de caos (el docente elige el orden)
@@ -21,7 +21,7 @@ Tener a mano: el token de la orden manual (`API_TOKEN` del `.env`), `docs/prueba
 | 2 | Cortar la alimentación de la Raspberry (líder) | el PC pasa a líder; el dashboard del PC sigue; el LED va a estado seguro | 12 s |
 | 3 | `ssh kali@kali.local 'sudo systemctl stop mosquitto'`, esperar 40 s y `start` | cola en el puente; sin saltos de `seq` | 0 saltos |
 | 4 | Apagar el hotspot / quitar internet a la Raspberry | medición y orden manual siguen; el agente cachea | continuo |
-| 5 | `mosquitto_pub -u nodo -P <clave> -t micro/eqXX/actuador/led_alerta/cmd -m '{}'`; luego una orden con `expira` pasado como `backend` | la primera no llega (ACL); la segunda se descarta | — |
+| 5 | `mosquitto_pub -u nodo -P <clave> -t micro/eq01/actuador/led_alerta/cmd -m '{}'`; luego una orden con `expira` pasado como `backend` | la primera no llega (ACL); la segunda se descarta | — |
 | 6 | Calentar el sensor (mano o secador a distancia) | tendencia → decisión → LED → informe en Drive | ~10 min de anticipación |
 | 7 | Invalidar `GEMINI_API_KEY` (poner una falsa) y lanzar el agente | «LLM no disponible: modo reglas» y decide igual | — |
 

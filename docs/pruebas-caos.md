@@ -1,5 +1,7 @@
 # Pruebas de caos — registro
 
+Los ensayos del 07-12-2026 se hicieron cuando el identificador del equipo aún era el provisional `eq01` (hoy `eq01`); los logs de `docs/evidencia/` conservan ese nombre tal como se ejecutó.
+
 El docente elige el orden en la demo. Registren aquí cada ensayo (fecha, tiempo medido, captura en `docs/evidencia/`).
 
 | # | Falla provocada | Qué debe pasar | Ensayo (fecha) | Tiempo medido | Evidencia |

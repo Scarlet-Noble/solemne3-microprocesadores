@@ -10,7 +10,7 @@ from puente.puente import SerieSimulada, con_hora, es_lider, evaluar_decision
 POL = cargar_politicas()
 
 
-def _decision(id_="eqXX-20261201T1016", accion="encender", dur=60, expira_s=300):
+def _decision(id_="eq01-20261201T1016", accion="encender", dur=60, expira_s=300):
     ahora = ahora_utc()
     return {"id": id_, "actuador": "led_alerta", "accion": accion, "duracion_s": dur, "origen": "agente",
             "motivo": "prueba", "creada": iso(ahora), "expira": iso(ahora + timedelta(seconds=expira_s))}
@@ -67,12 +67,12 @@ def test_limites_de_acciones(tmp_path):
     a = Almacen(tmp_path / "a.db")
     ahora = ahora_utc()
     a.registrar_accion("x1", ahora - timedelta(minutes=5))
-    orden, reg = evaluar_decision(_decision("eqXX-2"), POL, a, ahora, None)
+    orden, reg = evaluar_decision(_decision("eq01-2"), POL, a, ahora, None)
     assert orden is None and "tiempo mínimo" in reg["motivo_rechazo"]
     a2 = Almacen(tmp_path / "b.db")
     a2.registrar_accion("x1", ahora - timedelta(minutes=50))
     a2.registrar_accion("x2", ahora - timedelta(minutes=20))
-    orden, reg = evaluar_decision(_decision("eqXX-3"), POL, a2, ahora, None)
+    orden, reg = evaluar_decision(_decision("eq01-3"), POL, a2, ahora, None)
     assert orden is None and "por hora" in reg["motivo_rechazo"]
 
 
