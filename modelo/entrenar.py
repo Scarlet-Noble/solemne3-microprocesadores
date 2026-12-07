@@ -61,6 +61,7 @@ def error_persistencia(serie: list[float], pasos: int) -> float:
 def leer_csv(rutas: list[Path]) -> dict[str, list[tuple[float, float]]]:
     """{nodo: [(epoch, valor), ...]} de la variable crítica."""
     series: dict[str, list[tuple[float, float]]] = {}
+    vistos: set[tuple[str, float]] = set()
     for ruta in rutas:
         with open(ruta, newline="", encoding="utf-8") as f:
             for fila in csv.DictReader(f):
@@ -72,7 +73,8 @@ def leer_csv(rutas: list[Path]) -> dict[str, list[tuple[float, float]]]:
                     t = parse_iso(fila["ts"]).timestamp()
                 except (ValueError, KeyError):
                     continue
-                if math.isfinite(v):
+                if math.isfinite(v) and (fila["nodo"], t) not in vistos:  # lecturas repetidas entre archivos
+                    vistos.add((fila["nodo"], t))
                     series.setdefault(fila["nodo"], []).append((t, v))
     return series
 

@@ -94,3 +94,13 @@ def test_ciclo_completo_sin_drive(tmp_path, monkeypatch):
     # Segunda corrida con los mismos datos: mismo id, no se duplica.
     r2 = agente.correr(args)
     assert r2["repetida"] and r2["decision"]["id"] == r["decision"]["id"]
+
+
+def test_csv_de_dos_maquinas_no_duplica_lecturas(tmp_path):
+    from modelo import entrenar
+
+    fila = "2026-12-07T17:00:00Z,n1,1,50.0,94.5,28.0\n"
+    for m in ("raspberry", "pc"):
+        (tmp_path / f"2026-12-07-{m}.csv").write_text("ts,nodo,seq,humedad_pct,presion_kpa,temp_c\n" + fila)
+    series = entrenar.leer_csv(sorted(tmp_path.glob("*.csv")))
+    assert len(series["n1"]) == 1
