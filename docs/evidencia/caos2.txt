@@ -1,0 +1,9 @@
+# Prueba 2 — la máquina líder (Raspberry) deja de funcionar (2026-12-07T17:33:15Z)
+Simulación: se detienen el puente y el backend de la Raspberry (no se apaga la máquina: no hay forma de volver a encenderla a distancia).
+Antes: raspberry True {'n1': True, 'n2': True}
+t=0 s: Raspberry detenida
+t=12 s: pc True {'n1': False, 'n2': False}  <-- el PC asumió como líder
+Dashboard del PC sigue respondiendo: 200
+t=42 s: pc True {'n1': False, 'n2': False}
+--- Raspberry vuelve
+t=+7 s tras reiniciar: raspberry True {'n1': True, 'n2': True}  <-- recupera el liderazgo

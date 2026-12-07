@@ -1,0 +1,19 @@
+# Prueba 4 — cortar internet en la Raspberry (2026-12-07T17:36:11Z)
+Se quita la ruta por defecto de la Raspberry (la red local 172.20.10.0/28 queda); un temporizador la restaura a los 80 s por seguridad.
+ruta por defecto: via 172.20.10.1 dev wlan0
+internet desde la Pi: 000 (000 = sin internet)
+t=0: seq, en_linea, líder, actuador = 2087 True raspberry apagado
+t=15 s: 2094 True raspberry apagado
+--- orden manual desde el PC (red local) con internet cortado en la Raspberry
+{"publicada":true,"orden":{"id":"eqXX-m20261207T173629","actuador":"led_alerta",
+t=+4 s tras la orden: 2096 True raspberry encendido
+t=+16 s tras la orden: 2102 True raspberry apagado
+puente: 10 líneas de aviso de nube
+Dec 07 14:36:45 kali python[3243]: '[Errno 101] Network is unreachable' thrown while requesting POST https://huggingface.co/api/datasets/v117q3/micro-eqXX/preupload/main
+Dec 07 14:36:45 kali python[3243]: 2026-12-07 14:36:45,957 WARNING huggingface_hub.utils._http: '[Errno 101] Network is unreachable' thrown while requesting POST https://huggingfac
+Dec 07 14:36:45 kali python[3243]: 2026-12-07 14:36:45,958 WARNING huggingface_hub.utils._http: Retrying in 4s [Retry 3/5].
+t=80+ s (ruta restaurada): 2123 True raspberry apagado
+internet desde la Pi: 000
+
+Nota: la ruta por defecto se restauró a los ~80 s con el temporizador (la última verificación de internet cayó justo antes de que se aplicara; con la ruta ya restaurada: HTTP 200).
+Resultado: durante el corte la medición siguió (seq 2087 → 2123 sin saltos), el líder no cambió, y una orden manual enviada desde el PC por la red local encendió y apagó el LED. La exportación a Hugging Face reintentó y falló sin afectar al puente.

@@ -1,0 +1,13 @@
+# Prueba 3 — detener Mosquitto en la Raspberry (2026-12-07T17:30:55Z)
+mosquitto DETENIDO 17:30:56
+mosquitto REINICIADO 17:31:37
+Dec 07 14:30:56 kali python[2984]: 2026-12-07 14:30:56,750 WARNING puente: MQTT nodo desconectado: Unspecified error
+Dec 07 14:30:56 kali python[2984]: 2026-12-07 14:30:56,751 WARNING puente: MQTT lider desconectado: Unspecified error
+Dec 07 14:30:56 kali python[2984]: 2026-12-07 14:30:56,755 WARNING puente: MQTT agente desconectado: Unspecified error
+Dec 07 14:31:16 kali python[2984]: 2026-12-07 14:31:16,196 INFO puente: estado: líder=False arduino=True cola=9 mqtt={'nodo': False, 'lider': False, 'agente': False}
+Dec 07 14:31:41 kali python[2984]: 2026-12-07 14:31:41,781 INFO puente: MQTT lider conectado
+Dec 07 14:31:41 kali python[2984]: 2026-12-07 14:31:41,783 INFO puente: MQTT agente conectado
+Dec 07 14:31:41 kali python[2984]: 2026-12-07 14:31:41,785 INFO puente: MQTT nodo conectado
+Dec 07 14:31:46 kali python[2984]: 2026-12-07 14:31:46,197 INFO puente: estado: líder=False arduino=True cola=0 mqtt={'nodo': True, 'lider': True, 'agente': True}
+raspberry (kali.local): lecturas=34 seq 1928..1961 saltos=[]
+pc (Mac, vía bridge): lecturas=34 seq 1928..1961 saltos=[]
