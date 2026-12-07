@@ -3,7 +3,8 @@
 // prueba los de esta lista en orden. Pongan las IP reales de la red del laboratorio.
 window.MICRO = {
   backends: [
-    // 'http://IP_RASPBERRY:8000',
-    // 'http://IP_PC:8000',
+    // Nombres mDNS (.local): sobreviven al cambio de IP del hotspot.
+    'http://kali.local:8000',
+    'http://Vicentes-MacBook-Pro.local:8000',
   ],
 };

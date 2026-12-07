@@ -1,0 +1,14 @@
+# SOLO PARA ENSAYOS: Drive falso (tools/drive_falso.py) en la Raspberry mientras no exista el Apps Script real.
+# La clave debe ser la misma que DRIVE_ENDPOINT_KEY del .env. Con el Drive real este servicio se desactiva.
+[Unit]
+Description=Micro Drive falso (ensayos)
+After=network.target
+
+[Service]
+User=kali
+WorkingDirectory=/home/kali/solemne3
+ExecStart=/bin/sh -c '/home/kali/solemne3/.venv/bin/python tools/drive_falso.py /home/kali/drive-falso "$(grep ^DRIVE_ENDPOINT_KEY= .env | cut -d= -f2)"'
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
