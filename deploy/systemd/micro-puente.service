@@ -1,0 +1,16 @@
+# Puente serie -> MQTT como servicio. El usuario debe estar en el grupo dialout
+# (sudo usermod -aG dialout pi) para abrir /dev/ttyACM0.
+[Unit]
+Description=Micro puente serie -> MQTT (cola local, clúster, agente)
+After=network-online.target mosquitto.service micro-backend.service
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/solemne3-microprocesadores
+ExecStart=/home/pi/solemne3-microprocesadores/.venv/bin/python puente/puente.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

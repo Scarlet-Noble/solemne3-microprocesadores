@@ -1,10 +1,13 @@
 name: entrenamiento
 # Entrena el modelo y aplica la compuerta contra la persistencia.
-# El log debe mostrar el error del modelo y el de la persistencia (evidencia).
+# El log (y el resumen del run) muestra el error del modelo y el de la persistencia (evidencia).
+# Si la compuerta aprueba, se commitea modelo/model.json: el historial de versiones queda en git
+# y los puentes lo descargan desde raw.githubusercontent.com (MODELO_URL / GITHUB_REPO).
 on:
   workflow_dispatch:
   # schedule:
-  #   - cron: "0 */6 * * *"   # TODO: activar cuando haya dataset
+  #   - cron: "17 */3 * * *"   # activar cuando el dataset tenga datos (si no, falla por falta de HF_DATASET_REPO)
+concurrency: entrenamiento
 jobs:
   entrenar:
     runs-on: ubuntu-latest
@@ -17,6 +20,18 @@ jobs:
       - run: pip install huggingface_hub
       - run: python modelo/entrenar.py
         env:
+          EQUIPO: ${{ vars.EQUIPO }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_DATASET_REPO: ${{ vars.HF_DATASET_REPO }}
-      # TODO: si la compuerta aprobó, commitear modelo/model.json (o publicarlo como release).
+          MIN_EJEMPLOS: ${{ vars.MIN_EJEMPLOS }}
+      - name: Publicar model.json si la compuerta lo aprobó
+        run: |
+          if [ -n "$(git status --porcelain modelo/model.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add modelo/model.json
+            git commit -m "modelo: nueva versión $(python -c 'import json;print(json.load(open("modelo/model.json"))["version"])')"
+            git push
+          else
+            echo "model.json sin cambios (NO PUBLICADO o mismo modelo)"
+          fi

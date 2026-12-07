@@ -4,7 +4,7 @@ Entrega: **10-12-2026** — repositorio con tag `v1.0` + carpeta `Agente_eqXX/` 
 Demostración y defensa: 15 min por equipo. Solo software libre y planes gratuitos (si pide tarjeta, no se usa).
 El enunciado completo es el PDF `Solemne_3_Microprocesadores.pdf` (no se sube al repo).
 
-Marquen cada casilla con el PR que la cumple.
+Marquen cada casilla con el PR que la cumple. Las marcadas [x] tienen el **software** implementado y probado en local (rama `software/implementacion`); falta la evidencia con hardware real donde la sección la pide.
 
 ## 1. Firmware (`firmware/`) — 15 pts
 - [ ] Dos nodos mínimo con los sensores de la ficha; uno controla el actuador
@@ -13,54 +13,54 @@ Marquen cada casilla con el PR que la cumple.
 - [ ] Envía JSON por USB serie (o MQTT directo si es ESP32/ESP8266)
 - [ ] Bucle con `millis()`, sin `delay()` largos
 - [ ] Modo seguro: sin orden válida ni latido en 60 s → actuador al estado seguro
-- [ ] Descarta órdenes vencidas o repetidas (mismo `id`)
+- [x] Descarta órdenes vencidas o repetidas (mismo `id`)
 - [ ] Evidencia: `firmware/` compila (CI) y modo seguro demostrado
 
 ## 2. Raspberry, PC y Mosquitto (`broker/`, `puente/`) — 15 pts (Redes y MQTT)
 - [ ] `allow_anonymous false`, archivo de contraseñas y ACL en ambas máquinas
 - [ ] Usuarios `nodo`, `backend`, `agente` con mínimo privilegio
-- [ ] Persistencia activada y Last Will en cada puente
-- [ ] Puente serie→MQTT en Python (paho-mqtt): agrega `ts`, cola local si el broker no responde
+- [x] Persistencia activada y Last Will en cada puente
+- [x] Puente serie→MQTT en Python (paho-mqtt): agrega `ts`, cola local si el broker no responde
 - [ ] Bridge de Mosquitto Raspberry↔PC para `micro/eqXX/#`
 - [ ] Evidencia: `mosquitto.conf` + ACL sin contraseñas; pruebas de caos 1, 3 y 5
 
 ## 3. Clúster y redundancia — 15 pts
 - [ ] Una Raspberry + un PC, cada uno con su backend y SQLite
-- [ ] Líder publica latido retenido cada 5 s; si falta 15 s, el respaldo asume
-- [ ] Solo el líder exporta dataset y publica decisiones del agente
+- [x] Líder publica latido retenido cada 5 s; si falta 15 s, el respaldo asume
+- [x] Solo el líder exporta dataset y publica decisiones del agente
 - [ ] Evidencia: pruebas de caos 2 y 4 con tiempo de recuperación medido
 
 ## 4. Backend (`backend/`) + 5. Frontend (`frontend/`) — 15 pts
-- [ ] API REST (FastAPI) en Raspberry y PC, suscrita a MQTT, guarda en SQLite
-- [ ] Valida esquema JSON y rangos; credenciales desde variables de entorno
-- [ ] `GET /api/lecturas?nodo=&desde=` · `GET /api/estado` · `GET /api/decisiones`
-- [ ] `POST /api/actuador/{nombre}` (exige token, queda registrada) · `GET /api/stream` (SSE/WebSocket) · `GET /api/salud`
-- [ ] Pruebas automáticas de ≥3 rutas en GitHub Actions
-- [ ] Dashboard servido por el backend: lecturas por nodo, histórico de la variable crítica, nodos en línea, líder, predicción, actuador, última decisión con motivo
-- [ ] Botón de orden manual con confirmación; la orden manual manda 10 min sobre el agente
-- [ ] Aviso de sistema degradado (nodo caído, broker caído, modo reglas, modo seguro)
+- [x] API REST (FastAPI) en Raspberry y PC, suscrita a MQTT, guarda en SQLite
+- [x] Valida esquema JSON y rangos; credenciales desde variables de entorno
+- [x] `GET /api/lecturas?nodo=&desde=` · `GET /api/estado` · `GET /api/decisiones`
+- [x] `POST /api/actuador/{nombre}` (exige token, queda registrada) · `GET /api/stream` (SSE/WebSocket) · `GET /api/salud`
+- [x] Pruebas automáticas de ≥3 rutas en GitHub Actions
+- [x] Dashboard servido por el backend: lecturas por nodo, histórico de la variable crítica, nodos en línea, líder, predicción, actuador, última decisión con motivo
+- [x] Botón de orden manual con confirmación; la orden manual manda 10 min sobre el agente
+- [x] Aviso de sistema degradado (nodo caído, broker caído, modo reglas, modo seguro)
 
 ## 6. Datos y modelo (`modelo/`) — 15 pts
-- [ ] El líder exporta el dataset cada 10 min a Hugging Face
-- [ ] Workflow entrena el modelo al horizonte de la ficha
-- [ ] Compuerta: solo se publica `model.json` si su error < persistencia
-- [ ] El puente valida versión, esquema y hash de `model.json`; si falla, sigue con el anterior
+- [x] El líder exporta el dataset cada 10 min a Hugging Face
+- [x] Workflow entrena el modelo al horizonte de la ficha
+- [x] Compuerta: solo se publica `model.json` si su error < persistencia
+- [x] El puente valida versión, esquema y hash de `model.json`; si falla, sigue con el anterior
 - [ ] Evidencia: log del workflow con ambos errores e historial de `model.json`
 
 ## 7. Agente (`agente/`) — 15 pts
 - [ ] Carpeta Drive `Agente_eqXX/`: `agente.md`, `politicas.json`, `memoria.jsonl`, `informes/`
-- [ ] `agente/agente.py` en GitHub Actions (`workflow_dispatch`) o en el PC
-- [ ] Ciclo: observa → proyecta → decide (reglas, sin LLM) → actúa → recuerda si acertó
-- [ ] Deja `decision.json`; el puente del líder la valida contra `politicas.json` y publica en `actuador/{nombre}/cmd`
-- [ ] Guardarraíles: acciones permitidas, acciones/hora, tiempo mínimo, alertas/hora
-- [ ] Nunca cambia firmware ni umbrales de un nodo (solo propone)
-- [ ] Escribe en Drive vía Apps Script publicado como endpoint con clave
+- [x] `agente/agente.py` en GitHub Actions (`workflow_dispatch`) o en el PC
+- [x] Ciclo: observa → proyecta → decide (reglas, sin LLM) → actúa → recuerda si acertó
+- [x] Deja `decision.json`; el puente del líder la valida contra `politicas.json` y publica en `actuador/{nombre}/cmd`
+- [x] Guardarraíles: acciones permitidas, acciones/hora, tiempo mínimo, alertas/hora
+- [x] Nunca cambia firmware ni umbrales de un nodo (solo propone)
+- [x] Escribe en Drive vía Apps Script publicado como endpoint con clave
 - [ ] Evidencia: informes con id determinista, `memoria.jsonl`, pruebas de caos 6 y 7
 
 ## 8. GitHub y Drive
 - [ ] Commits de **todos** los integrantes, ramas y PR para cambios grandes (ver `CONTRIBUTING.md`)
 - [ ] Claves en GitHub Secrets; `.env.example` sin valores
-- [ ] Tres workflows: pruebas, entrenamiento con compuerta, agente
+- [x] Tres workflows: pruebas, entrenamiento con compuerta, agente
 - [ ] README con arquitectura, instalación, tópicos, credenciales (sin valores) y herramientas de IA usadas
 
 ## Entregables
@@ -70,4 +70,4 @@ Marquen cada casilla con el PR que la cumple.
 Secretos en el repo o su historial −10 · servicio pagado −10 · integrante sin commits o que no explica su parte: hasta −20 individual.
 
 ## Bonificación (hasta +5)
-Alerta por Telegram +2 · TLS en Mosquitto +2 · sensor adicional de punta a punta +1
+Alerta por Telegram +2 (implementada en el agente: basta con `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`) · TLS en Mosquitto +2 · sensor adicional de punta a punta +1

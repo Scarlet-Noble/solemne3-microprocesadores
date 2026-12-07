@@ -3,14 +3,15 @@ on:
   push:
   pull_request:
 jobs:
-  backend:
+  python:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -r backend/requirements.txt
-      - run: python -m pytest -q backend/tests
+      - run: pip install -r backend/requirements.txt -r puente/requirements.txt
+      # backend/tests (rutas de la API) + tests/ (puente, modelo y agente)
+      - run: python -m pytest -q
   firmware:
     runs-on: ubuntu-latest
     steps:

@@ -3,19 +3,306 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard · Micro eqXX</title>
+  <title>Dashboard · Micro</title>
   <!-- Rol: Frontend. Sin CDNs: el dashboard debe funcionar sin internet (prueba de caos 4). -->
+  <style>
+    :root {
+      --fondo: #f6f7f9; --panel: #fff; --texto: #1d2330; --suave: #667085; --borde: #e3e6eb;
+      --ok: #12805c; --mal: #c4320a; --aviso: #b54708; --acento: #2563eb; --pred: #7c3aed;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); }
+    header { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: baseline; justify-content: space-between; padding: 1rem 1.5rem; background: var(--panel); border-bottom: 1px solid var(--borde); }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header .sub { color: var(--suave); font-size: .9rem; }
+    #fuente { font-size: .85rem; color: var(--suave); }
+    #fuente b { color: var(--texto); }
+    main { max-width: 1200px; margin: 0 auto; padding: 1rem 1.5rem 3rem; display: grid; gap: 1rem; grid-template-columns: repeat(12, 1fr); }
+    section { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 1rem 1.1rem; }
+    section h2 { margin: 0 0 .75rem; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+    #aviso { grid-column: 1 / -1; background: #fff4ed; border-color: #f9c9a8; color: var(--aviso); }
+    #aviso ul { margin: .25rem 0 0; padding-left: 1.2rem; }
+    #nodos { grid-column: span 7; }
+    #cluster { grid-column: span 5; }
+    #historico { grid-column: 1 / -1; }
+    #agente { grid-column: span 7; }
+    #manual { grid-column: span 5; }
+    @media (max-width: 860px) { #nodos, #cluster, #agente, #manual { grid-column: 1 / -1; } }
+    .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .75rem; }
+    .tarjeta { border: 1px solid var(--borde); border-radius: 8px; padding: .75rem; }
+    .tarjeta h3 { margin: 0 0 .4rem; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
+    .lect { display: flex; justify-content: space-between; padding: .15rem 0; }
+    .lect .v { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .meta { color: var(--suave); font-size: .8rem; margin-top: .35rem; }
+    .chip { display: inline-block; padding: .05rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+    .chip.ok { background: #e7f6ef; color: var(--ok); }
+    .chip.mal { background: #fde9e3; color: var(--mal); }
+    .chip.neutro { background: #eef0f3; color: var(--suave); }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin: 0; }
+    dt { color: var(--suave); }
+    dd { margin: 0; font-variant-numeric: tabular-nums; }
+    .grande { font-size: 1.6rem; font-weight: 700; }
+    #grafico { width: 100%; height: 280px; display: block; }
+    #grafico text { font-size: 11px; fill: var(--suave); }
+    .leyenda { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .8rem; color: var(--suave); margin-top: .4rem; }
+    .leyenda i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: .3rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    th, td { text-align: left; padding: .35rem .4rem; border-bottom: 1px solid var(--borde); vertical-align: top; }
+    th { color: var(--suave); font-weight: 600; }
+    form { display: grid; gap: .6rem; }
+    label { display: grid; gap: .2rem; font-size: .85rem; color: var(--suave); }
+    select, input, button { font: inherit; padding: .45rem .6rem; border-radius: 6px; border: 1px solid var(--borde); }
+    button { background: var(--acento); color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    #manual-res { font-size: .85rem; min-height: 1.2em; }
+    .vacio { color: var(--suave); font-style: italic; }
+  </style>
 </head>
 <body>
-  <h1>Dashboard · Micro eqXX</h1>
-  <div id="aviso" hidden></div> <!-- TODO: aviso de sistema degradado (nodo/broker caído, modo reglas, modo seguro) -->
-  <section id="nodos">TODO: lecturas de cada nodo y nodos en línea</section>
-  <section id="historico">TODO: gráfico histórico de la variable crítica</section>
-  <section id="estado">TODO: líder, predicción, estado del actuador, última decisión del agente con su motivo</section>
-  <section id="manual">TODO: botón de orden manual con confirmación (manda 10 min sobre el agente)</section>
+  <header>
+    <div>
+      <h1 id="titulo">Dashboard · Micro</h1>
+      <div class="sub" id="proyecto"></div>
+    </div>
+    <div id="fuente">Conectando…</div>
+  </header>
+
+  <main>
+    <section id="aviso" hidden>
+      <h2>Sistema degradado</h2>
+      <ul id="avisos"></ul>
+    </section>
+
+    <section id="nodos">
+      <h2>Nodos</h2>
+      <div class="tarjetas" id="tarjetas"><span class="vacio">Sin datos todavía</span></div>
+    </section>
+
+    <section id="cluster">
+      <h2>Clúster, predicción y actuador</h2>
+      <dl>
+        <dt>Líder</dt><dd id="lider">—</dd>
+        <dt>Actuador</dt><dd id="actuador">—</dd>
+        <dt>Actual</dt><dd id="actual">—</dd>
+        <dt>Predicción</dt><dd><span class="grande" id="prediccion">—</span> <span class="meta" id="pred-meta"></span></dd>
+        <dt>Umbral</dt><dd id="umbral">—</dd>
+      </dl>
+    </section>
+
+    <section id="historico">
+      <h2 id="historico-titulo">Histórico de la variable crítica</h2>
+      <svg id="grafico" role="img" aria-label="Histórico de la variable crítica"></svg>
+      <div class="leyenda" id="leyenda"></div>
+    </section>
+
+    <section id="agente">
+      <h2>Decisiones del agente</h2>
+      <div id="ultima-decision" class="vacio">Sin decisiones todavía</div>
+      <table>
+        <thead><tr><th>Hora</th><th>Acción</th><th>Estado</th><th>Motivo</th></tr></thead>
+        <tbody id="decisiones"></tbody>
+      </table>
+    </section>
+
+    <section id="manual">
+      <h2>Orden manual</h2>
+      <form id="form-manual">
+        <label>Acción <select id="m-accion"></select></label>
+        <label>Duración (s) <input id="m-duracion" type="number" min="0" value="30"></label>
+        <label>Token de la API <input id="m-token" type="password" autocomplete="off" placeholder="API_TOKEN"></label>
+        <button type="submit">Enviar orden…</button>
+        <div id="manual-res"></div>
+        <div class="meta" id="manual-nota"></div>
+      </form>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
   <script>
-    // TODO: GET /api/estado y /api/lecturas al cargar; tiempo real con EventSource('/api/stream').
-    fetch('/api/salud').then(r => r.json()).then(s => console.log('salud', s));
+  'use strict';
+  const COLORES = ['#2563eb', '#12805c', '#d97706', '#db2777'];
+  const VENTANA_MIN = 60;
+  let CONFIG = null, base = null, fuente = null, lecturas = [], ultimoEstado = null;
+
+  // ---- Failover: backend que sirvió la página primero, luego config.js ----
+  const candidatos = () => {
+    const extra = (window.MICRO && window.MICRO.backends) || [];
+    return [location.origin, ...extra.map(u => u.replace(/\/$/, ''))].filter((u, i, a) => u && a.indexOf(u) === i);
+  };
+  async function api(ruta, opciones) {
+    const r = await fetch(base + ruta, Object.assign({ cache: 'no-store' }, opciones));
+    if (!r.ok) { const e = new Error(r.status + ' ' + (await r.text())); e.status = r.status; throw e; }
+    return r.json();
+  }
+  async function elegirBackend() {
+    for (const url of candidatos()) {
+      try {
+        const ctl = new AbortController(); setTimeout(() => ctl.abort(), 3000);
+        const r = await fetch(url + '/api/salud', { signal: ctl.signal, cache: 'no-store' });
+        if (r.ok) { const s = await r.json(); return { url, salud: s }; }
+      } catch (_) { /* siguiente */ }
+    }
+    return null;
+  }
+
+  async function conectar() {
+    if (fuente) { fuente.close(); fuente = null; }
+    const elegido = await elegirBackend();
+    if (!elegido) {
+      $('fuente').innerHTML = '<span class="chip mal">sin backend</span> reintentando…';
+      setTimeout(conectar, 3000); return;
+    }
+    base = elegido.url;
+    $('fuente').innerHTML = `datos desde <b>${esc(elegido.salud.maquina || base)}</b> · ${esc(base)}`;
+    try {
+      CONFIG = await api('/api/config');
+      prepararConfig();
+      const desde = new Date(Date.now() - VENTANA_MIN * 60000).toISOString();
+      lecturas = await api('/api/lecturas?limite=5000&desde=' + encodeURIComponent(desde));
+      pintarEstado(await api('/api/estado'));
+      pintarDecisiones(await api('/api/decisiones?limite=10'));
+      dibujar();
+    } catch (e) { setTimeout(conectar, 3000); return; }
+
+    fuente = new EventSource(base + '/api/stream');
+    fuente.addEventListener('lectura', ev => { lecturas.push(JSON.parse(ev.data)); recortar(); dibujar(); });
+    fuente.addEventListener('estado', ev => pintarEstado(JSON.parse(ev.data)));
+    fuente.onerror = () => {               // backend caído: probar el siguiente
+      fuente.close(); fuente = null;
+      $('fuente').innerHTML = '<span class="chip mal">backend perdido</span> cambiando…';
+      setTimeout(conectar, 1500);
+    };
+  }
+  setInterval(async () => { if (base) try { pintarDecisiones(await api('/api/decisiones?limite=10')); } catch (_) {} }, 10000);
+
+  // ---- Pintar ----
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const hora = iso => iso ? new Date(iso).toLocaleTimeString('es-CL') : '—';
+  const chip = (txt, tipo) => `<span class="chip ${tipo}">${esc(txt)}</span>`;
+
+  function prepararConfig() {
+    document.title = `Dashboard · ${CONFIG.equipo}`;
+    $('titulo').textContent = `Dashboard · ${CONFIG.equipo}`;
+    $('proyecto').textContent = CONFIG.proyecto;
+    $('historico-titulo').textContent = `Histórico de ${CONFIG.variable_critica} (últimos ${VENTANA_MIN} min)`;
+    const sel = $('m-accion');
+    if (!sel.options.length) CONFIG.actuador.acciones.forEach(a => sel.add(new Option(a, a)));
+    $('m-duracion').max = CONFIG.actuador.duracion_max_s;
+    $('manual-nota').textContent = `Máx. ${CONFIG.actuador.duracion_max_s} s. La orden manual manda ${CONFIG.orden_manual_manda_min} min sobre el agente.`;
+  }
+
+  function pintarEstado(e) {
+    ultimoEstado = e;
+    $('aviso').hidden = !e.degradado;
+    $('avisos').innerHTML = e.avisos.map(a => `<li>${esc(a)}</li>`).join('');
+
+    $('tarjetas').innerHTML = Object.entries(e.nodos).map(([nodo, n]) => {
+      const vars = n.ultima ? Object.entries(n.ultima.lecturas).map(([k, v]) =>
+        `<div class="lect"><span>${esc(k)}</span><span class="v">${v.toFixed(1)}</span></div>`).join('') : '<div class="vacio">sin lecturas</div>';
+      const est = n.en_linea ? chip('en línea', 'ok') : chip(n.estado_reportado === 'sin_arduino' ? 'sin Arduino' : 'fuera de línea', 'mal');
+      const meta = n.ultima ? `seq ${n.ultima.seq} · ${hora(n.ultima.ts)} · hace ${n.segundos_sin_datos} s` : '';
+      return `<div class="tarjeta"><h3>${esc(nodo)} ${est}</h3>${vars}<div class="meta">${meta}</div></div>`;
+    }).join('');
+
+    const l = e.lider;
+    $('lider').innerHTML = l ? `${esc(l.lider)} ${l.vivo ? chip('latido OK', 'ok') : chip('sin latido', 'mal')}` : chip('desconocido', 'neutro');
+    const a = e.actuador;
+    const tipoAct = a.estado === 'encendido' ? 'ok' : a.estado === 'modo_seguro' ? 'mal' : 'neutro';
+    $('actuador').innerHTML = `${esc(a.nombre)} ${chip(a.estado, tipoAct)}`;
+
+    const p = e.prediccion;
+    $('actual').textContent = p ? `${p.actual}` : '—';
+    $('prediccion').textContent = p ? p.valor : '—';
+    $('pred-meta').textContent = p ? `a ${p.horizonte_min} min · ${p.modo}${p.version ? ' ' + p.version : ''}` : '';
+    $('umbral').textContent = `${e.umbral.umbral} (alerta si queda ${e.umbral.sentido === 'bajo' ? 'bajo' : 'sobre'} el umbral; anticipación ${e.umbral.anticipacion_min} min)`;
+
+    const d = e.ultima_decision;
+    $('ultima-decision').className = d ? '' : 'vacio';
+    $('ultima-decision').innerHTML = d
+      ? `<p><b>Última:</b> ${esc(d.accion)} ${d.estado ? chip(d.estado, d.estado === 'aceptada' ? 'ok' : d.estado === 'rechazada' ? 'mal' : 'neutro') : ''} · modo ${esc(d.modo || '—')}<br><b>Motivo:</b> ${esc(d.motivo || '—')}${d.motivo_rechazo ? '<br><b>Rechazo:</b> ' + esc(d.motivo_rechazo) : ''}</p>`
+      : 'Sin decisiones todavía';
+
+    const mv = e.orden_manual_vigente;
+    $('manual-res').innerHTML = mv ? `${chip('manual vigente', 'ok')} ${esc(mv.orden.accion)} hasta ${hora(mv.hasta)}` : ($('manual-res').dataset.msg || '');
+    if (lecturas.length) dibujar();
+  }
+
+  function pintarDecisiones(lista) {
+    $('decisiones').innerHTML = lista.map(d =>
+      `<tr><td>${hora(d.ts || d.creada)}</td><td>${esc(d.accion)}${d.duracion_s ? ' ' + d.duracion_s + ' s' : ''}</td><td>${esc(d.estado || '—')}</td><td>${esc(d.motivo_rechazo ? d.motivo + ' — rechazo: ' + d.motivo_rechazo : d.motivo)}</td></tr>`).join('');
+  }
+
+  function recortar() {
+    const limite = Date.now() - VENTANA_MIN * 60000;
+    lecturas = lecturas.filter(l => Date.parse(l.ts) >= limite);
+  }
+
+  // ---- Gráfico SVG sin librerías ----
+  function dibujar() {
+    if (!CONFIG) return;
+    const svg = $('grafico'), W = svg.clientWidth || 800, H = svg.clientHeight || 280;
+    const m = { i: 44, d: 12, s: 10, b: 24 };
+    const v = CONFIG.variable_critica;
+    const nodos = Object.keys(CONFIG.nodos);
+    const puntos = lecturas.filter(l => v in l.lecturas).map(l => ({ t: Date.parse(l.ts), y: l.lecturas[v], n: l.nodo }));
+    const ahora = Date.now(), t0 = ahora - VENTANA_MIN * 60000;
+    const pred = ultimoEstado && ultimoEstado.prediccion;
+    const tFin = pred ? ahora + pred.horizonte_min * 60000 : ahora;
+    const umbral = CONFIG.decision.umbral;
+    const ys = puntos.map(p => p.y).concat([umbral], pred ? [pred.valor] : []);
+    let yMin = Math.min(...ys), yMax = Math.max(...ys);
+    if (yMax - yMin < 2) { yMin -= 1; yMax += 1; }
+    const pad = (yMax - yMin) * 0.1; yMin -= pad; yMax += pad;
+    const X = t => m.i + (t - t0) / (tFin - t0) * (W - m.i - m.d);
+    const Y = y => m.s + (1 - (y - yMin) / (yMax - yMin)) * (H - m.s - m.b);
+    let h = '';
+    for (let k = 0; k <= 4; k++) {
+      const y = yMin + (yMax - yMin) * k / 4;
+      h += `<line x1="${m.i}" x2="${W - m.d}" y1="${Y(y)}" y2="${Y(y)}" stroke="#eef0f3"/><text x="${m.i - 6}" y="${Y(y) + 4}" text-anchor="end">${y.toFixed(0)}</text>`;
+    }
+    for (let k = 0; k <= 4; k++) {
+      const t = t0 + (tFin - t0) * k / 4;
+      h += `<text x="${X(t)}" y="${H - 6}" text-anchor="middle">${new Date(t).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}</text>`;
+    }
+    h += `<line x1="${m.i}" x2="${W - m.d}" y1="${Y(umbral)}" y2="${Y(umbral)}" stroke="#c4320a" stroke-dasharray="5 4"/>`;
+    h += `<line x1="${X(ahora)}" x2="${X(ahora)}" y1="${m.s}" y2="${H - m.b}" stroke="#d0d5dd"/>`;
+    nodos.forEach((n, i) => {
+      const ps = puntos.filter(p => p.n === n).sort((a, b) => a.t - b.t);
+      if (ps.length) h += `<polyline fill="none" stroke="${COLORES[i % COLORES.length]}" stroke-width="2" points="${ps.map(p => X(p.t).toFixed(1) + ',' + Y(p.y).toFixed(1)).join(' ')}"/>`;
+    });
+    if (pred) {
+      h += `<line x1="${X(ahora)}" y1="${Y(pred.actual)}" x2="${X(tFin)}" y2="${Y(pred.valor)}" stroke="var(--pred)" stroke-width="2" stroke-dasharray="3 3"/>`;
+      h += `<circle cx="${X(tFin)}" cy="${Y(pred.valor)}" r="4" fill="var(--pred)"/>`;
+    }
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = h;
+    $('leyenda').innerHTML = nodos.map((n, i) => `<span><i style="background:${COLORES[i % COLORES.length]}"></i>${esc(n)}</span>`).join('')
+      + `<span><i style="background:#c4320a"></i>umbral ${umbral}</span><span><i style="background:var(--pred)"></i>predicción</span>`;
+  }
+  addEventListener('resize', dibujar);
+
+  // ---- Orden manual con confirmación ----
+  $('m-token').value = sessionStorage.getItem('apiToken') || '';
+  $('form-manual').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const accion = $('m-accion').value, duracion = parseInt($('m-duracion').value || '0', 10), token = $('m-token').value.trim();
+    if (!token) { $('manual-res').textContent = 'Falta el token.'; return; }
+    if (!confirm(`¿Enviar "${accion}" a ${CONFIG.actuador.nombre}${duracion ? ' por ' + duracion + ' s' : ''}?\nLa orden manual manda ${CONFIG.orden_manual_manda_min} min sobre el agente.`)) return;
+    sessionStorage.setItem('apiToken', token);
+    const btn = ev.submitter; btn.disabled = true;
+    try {
+      const r = await api(`/api/actuador/${encodeURIComponent(CONFIG.actuador.nombre)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ accion, duracion_s: duracion }),
+      });
+      $('manual-res').dataset.msg = `Orden ${r.orden.id} enviada.`;
+    } catch (e) {
+      $('manual-res').dataset.msg = e.status === 401 ? 'Token inválido.' : 'No se pudo enviar: ' + e.message;
+    } finally { btn.disabled = false; $('manual-res').innerHTML = esc($('manual-res').dataset.msg); }
+  });
+
+  conectar();
   </script>
 </body>
 </html>
