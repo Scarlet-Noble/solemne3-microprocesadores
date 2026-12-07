@@ -1,6 +1,6 @@
 {
   "_nota": "Copia de referencia: la versión que manda vive en Drive (Agente_eqXX/politicas.json). Límites = los de la ficha. Si Drive no responde, el agente y el puente usan esta copia.",
-  "acciones_permitidas": { "bomba": ["encender", "apagar"] },
+  "acciones_permitidas": { "led_alerta": ["encender", "apagar"] },
   "accion_segura": "apagar",
   "duracion_max_s": 120,
   "acciones_por_hora": 2,

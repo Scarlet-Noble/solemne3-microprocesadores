@@ -1,41 +1,64 @@
 {
-  "_nota": "Fuente única de la configuración del proyecto. Cambien estos valores al aprobar la ficha (docs/ficha.md). Los valores actuales son el EJEMPLO del PDF (invernadero): reemplácenlos por los de su proyecto.",
+  "_nota": "Fuente única de la configuración del proyecto. Valores según docs/ficha.md (pendiente de aprobación del docente). Falta reemplazar eqXX por el número del equipo.",
   "equipo": "eqXX",
-  "proyecto": "EJEMPLO: invernadero que se seca los fines de semana",
+  "proyecto": "Globo con enlace LoRa: alerta anticipada de temperatura alta",
   "nodos": {
     "n1": {
       "maquina": "raspberry",
       "variables": {
-        "humedad_suelo_pct": [0, 100],
-        "temp_aire_c": [0, 50]
-      }
+        "temp_c": [
+          -40,
+          120
+        ],
+        "humedad_pct": [
+          0,
+          100
+        ],
+        "presion_kpa": [
+          26,
+          126
+        ]
+      },
+      "actuador": "led_alerta"
     },
     "n2": {
       "maquina": "pc",
       "variables": {
-        "humedad_suelo_pct": [0, 100],
-        "temp_aire_c": [0, 50]
-      },
-      "actuador": "bomba"
+        "temp_c": [
+          -40,
+          120
+        ],
+        "humedad_pct": [
+          0,
+          100
+        ],
+        "presion_kpa": [
+          26,
+          126
+        ]
+      }
     }
   },
-  "variable_critica": "humedad_suelo_pct",
+  "variable_critica": "temp_c",
   "horizonte_min": 10,
   "actuador": {
-    "nombre": "bomba",
-    "acciones": ["encender", "apagar"],
-    "duracion_max_s": 120,
+    "nombre": "led_alerta",
+    "acciones": [
+      "encender",
+      "apagar"
+    ],
+    "duracion_max_s": 300,
     "estado_seguro": "apagado",
     "accion_correctiva": "encender"
   },
   "decision": {
     "umbral": 30.0,
-    "sentido": "bajo",
+    "sentido": "sobre",
     "anticipacion_min": 30
   },
   "limites": {
-    "acciones_por_hora": 2,
-    "min_entre_acciones_min": 15,
+    "acciones_por_hora": 4,
+    "min_entre_acciones_min": 5,
     "alertas_por_hora": 4
   },
   "cluster": {

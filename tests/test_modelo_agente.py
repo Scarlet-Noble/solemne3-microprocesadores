@@ -78,7 +78,7 @@ def test_ciclo_completo_sin_drive(tmp_path, monkeypatch):
         monkeypatch.delenv(var, raising=False)
     base = ahora_utc() - timedelta(minutes=40)
     csv = tmp_path / "d.csv"
-    filas = ["ts,nodo,seq,humedad_suelo_pct,temp_aire_c"]
+    filas = ["ts,nodo,seq,temp_c,humedad_pct"]
     for i in range(240):  # baja de 45 a 33 en 40 min → cruza 30 pronto
         filas.append(f"{iso(base + timedelta(seconds=10 * i))},n1,{i},{45 - i * 0.05:.2f},22")
     csv.write_text("\n".join(filas) + "\n")
