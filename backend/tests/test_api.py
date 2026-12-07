@@ -16,7 +16,7 @@ AUTH = {"Authorization": "Bearer token-de-prueba"}
 def _telemetria(nodo="n1", seq=1, hum=41.5, temp=24.6, ts=None):
     ts = ts or iso(ahora_utc())
     return json.dumps({"nodo": nodo, "seq": seq, "ts": ts,
-                       "lecturas": {"humedad_suelo_pct": hum, "temp_aire_c": temp}}).encode()
+                       "lecturas": {"temp_c": hum, "humedad_pct": temp}}).encode()
 
 
 def test_salud():
@@ -58,7 +58,7 @@ def test_telemetria_fuera_de_rango_se_descarta():
     parcial = _telemetria("n1", 301, hum=150.0, temp=20.0)
     assert procesar_mensaje(main.db, topico("nodo", "n1", "telemetria"), parcial) == "guardada"
     fila = [l for l in cliente.get("/api/lecturas", params={"nodo": "n1"}).json() if l["seq"] == 301][0]
-    assert fila["lecturas"] == {"temp_aire_c": 20.0}
+    assert fila["lecturas"] == {"humedad_pct": 20.0}
 
 
 def test_telemetria_nodo_no_coincide_con_topico():
@@ -79,7 +79,7 @@ def test_lecturas_desde_filtra():
 def test_estado_muestra_nodos_actuador_y_lider():
     procesar_mensaje(main.db, topico("nodo", "n1", "telemetria"), _telemetria("n1", 600))
     procesar_mensaje(main.db, topico("nodo", "n2", "estado"), b"offline")
-    procesar_mensaje(main.db, topico("actuador", "bomba", "estado"), b'{"estado": "modo_seguro"}')
+    procesar_mensaje(main.db, topico("actuador", "led_alerta", "estado"), b'{"estado": "modo_seguro"}')
     procesar_mensaje(main.db, topico("cluster", "lider"), b'{"lider": "raspberry", "prioridad": 1}')
     r = cliente.get("/api/estado")
     assert r.status_code == 200
@@ -107,17 +107,17 @@ def test_decisiones_del_agente():
 
 
 def test_orden_manual_sin_token_rechazada():
-    r = cliente.post("/api/actuador/bomba", json={"accion": "encender"})
+    r = cliente.post("/api/actuador/led_alerta", json={"accion": "encender"})
     assert r.status_code == 401
 
 
 def test_orden_manual_accion_no_permitida():
-    r = cliente.post("/api/actuador/bomba", json={"accion": "explotar", "duracion_s": 10}, headers=AUTH)
+    r = cliente.post("/api/actuador/led_alerta", json={"accion": "explotar", "duracion_s": 10}, headers=AUTH)
     assert r.status_code == 422
 
 
 def test_orden_manual_duracion_fuera_de_politica():
-    r = cliente.post("/api/actuador/bomba", json={"accion": "encender", "duracion_s": 99999}, headers=AUTH)
+    r = cliente.post("/api/actuador/led_alerta", json={"accion": "encender", "duracion_s": 99999}, headers=AUTH)
     assert r.status_code == 422
 
 
@@ -128,7 +128,7 @@ def test_orden_manual_actuador_desconocido():
 
 def test_orden_manual_sin_broker_queda_registrada(monkeypatch):
     monkeypatch.setattr(main.mqtt, "publicar", lambda *a, **k: False)
-    r = cliente.post("/api/actuador/bomba", json={"accion": "encender", "duracion_s": 30}, headers=AUTH)
+    r = cliente.post("/api/actuador/led_alerta", json={"accion": "encender", "duracion_s": 30}, headers=AUTH)
     assert r.status_code == 503
     assert cliente.get("/api/ordenes").json()[0]["publicada"] is False
 
@@ -136,10 +136,10 @@ def test_orden_manual_sin_broker_queda_registrada(monkeypatch):
 def test_orden_manual_publicada(monkeypatch):
     enviadas = []
     monkeypatch.setattr(main.mqtt, "publicar", lambda t, p, **k: enviadas.append((t, p)) or True)
-    r = cliente.post("/api/actuador/bomba", json={"accion": "encender", "duracion_s": 30}, headers=AUTH)
+    r = cliente.post("/api/actuador/led_alerta", json={"accion": "encender", "duracion_s": 30}, headers=AUTH)
     assert r.status_code == 200
     topic, orden = enviadas[0]
-    assert topic == topico("actuador", "bomba", "cmd")
+    assert topic == topico("actuador", "led_alerta", "cmd")
     assert orden["origen"] == "manual" and orden["id"] and orden["expira"]
     assert cliente.get("/api/estado").json()["orden_manual_vigente"]["orden"]["id"] == orden["id"]
 

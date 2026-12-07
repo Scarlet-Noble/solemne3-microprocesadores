@@ -12,12 +12,12 @@ POL = cargar_politicas()
 
 def _decision(id_="eqXX-20261201T1016", accion="encender", dur=60, expira_s=300):
     ahora = ahora_utc()
-    return {"id": id_, "actuador": "bomba", "accion": accion, "duracion_s": dur, "origen": "agente",
+    return {"id": id_, "actuador": "led_alerta", "accion": accion, "duracion_s": dur, "origen": "agente",
             "motivo": "prueba", "creada": iso(ahora), "expira": iso(ahora + timedelta(seconds=expira_s))}
 
 
 def test_con_hora_agrega_ts():
-    msg = con_hora('{"nodo":"n1","seq":3,"lecturas":{"humedad_suelo_pct":40}}')
+    msg = con_hora('{"nodo":"n1","seq":3,"lecturas":{"temp_c":40}}')
     assert msg["ts"].endswith("Z") and msg["seq"] == 3
 
 
