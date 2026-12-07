@@ -180,6 +180,11 @@ class Puente:
         self.ultimo_latido_visto = 0.0  # de cualquier líder (incluido yo)
         self.ultima_manual: datetime | None = None
         self.serie = None
+        self.lora_tx = None
+        if os.environ.get("LORA_TX_PORT"):  # reenvía la telemetría del Arduino por LoRa
+            from puente.lora import LoRaTx
+
+            self.lora_tx = LoRaTx(os.environ["LORA_TX_PORT"], float(os.environ.get("LORA_TX_PERIODO_S", "5")))
         self.serie_lock = threading.Lock()
         self.arduino_ok = False
         self.lider = False
@@ -261,6 +266,10 @@ class Puente:
     def _abrir_serie(self):
         if self.simular:
             return SerieSimulada(self.nodo)
+        if os.environ.get("LORA_RX_PORT"):  # nodo remoto: la telemetría llega por LoRa
+            from puente.lora import SerieLoRaRx
+
+            return SerieLoRaRx(os.environ["LORA_RX_PORT"], self.nodo)
         import serial
 
         return serial.Serial(os.environ.get("SERIAL_PORT", "/dev/ttyACM0"),
@@ -335,6 +344,8 @@ class Puente:
             return
         self._marcar_arduino(True)
         self.almacen.encolar(topico("nodo", self.nodo, "telemetria"), json.dumps(tel))
+        if self.lora_tx:
+            self.lora_tx.enviar(linea)
 
     # Cola → broker ----------------------------------------------------------
     def hilo_envio(self) -> None:
