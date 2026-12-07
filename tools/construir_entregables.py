@@ -27,10 +27,10 @@ if MM:
           f"{MM['pers']} °C de la persistencia en validación ({MM['mejora']} % de mejora). El puente lo descarga y valida "
           "versión, esquema y hash antes de usarlo.")
 else:
-    Q3 = ("Todavía no hay modelo publicado: en la última ejecución el workflow leyó 82 ejemplos de los 100 que exige "
-          "la compuerta («NO PUBLICADO: faltan datos») y no instaló nada. Mientras tanto el agente usa persistencia más "
-          "tendencia lineal. Una temperatura de interior cambia poco en 10 min, por lo que superar a la persistencia es "
-          "difícil; si el modelo no la supera, la compuerta tampoco lo publica y ese es el resultado que se informa.")
+    Q3 = ("No, con los datos disponibles. En el entrenamiento del 07-12 (101 ejemplos, 2 nodos, horizonte de 10 min) el MAE del modelo fue 0,196 °C "
+          "contra 0,125 °C de la persistencia, así que la compuerta no publicó model.json y se mantiene la persistencia más tendencia lineal. "
+          "En ~1,5 h la temperatura casi no varió (≈28 °C): suponer que no cambia ya es muy buena predicción y el ridge sobreajusta el ruido del sensor. "
+          "Hace falta mayor rango de temperatura y más horas de datos; la compuerta evitó instalar un modelo peor.")
 
 TITULO = "Solemne 3 — Microprocesadores: arquitectura IoT con agente"
 SUB = f"Equipo {EQ} · Globo con enlace LoRa: alerta anticipada de temperatura alta"
@@ -77,8 +77,8 @@ ANALISIS = [
      "recibida por LoRa, por lo que solo difieren por el desfase de hasta 5 s del envío. El valor de referencia es el de n1 (origen); los de n2 sirven para medir el enlace."),
     ("¿Qué límite de un plan gratuito afectó al sistema?",
      "Los runners de GitHub Actions no alcanzan la red local, así que el agente en la nube lee el dataset exportado a Hugging Face cada 10 min (latencia de hasta 10 min). "
-     "También el cuello de la Raspberry 3 B+ (905 MB de RAM, avisos de bajo voltaje) obliga a mantener el puente liviano y la cola local, y el modelo necesita ≥100 ejemplos "
-     "(más de 2 h de datos) antes de que la compuerta pueda publicar."),
+     "También el cuello de la Raspberry 3 B+ (905 MB de RAM, avisos de bajo voltaje) obliga a mantener el puente liviano y la cola local, y el modelo necesitó ≥100 ejemplos "
+     "(más de 1,5 h de datos) antes de que la compuerta pudiera evaluarlo."),
 ]
 
 PENDIENTES = [
@@ -190,7 +190,7 @@ def presentacion():
     slide("3 · Guardar y mostrar", ["FastAPI + SQLite en ambas máquinas; /api/estado, /lecturas, /decisiones, /stream, orden manual con token",
           "Dashboard en vivo con aviso de sistema degradado y botón de orden manual con confirmación", "Más de 40 pruebas automáticas en GitHub Actions"])
     slide("4 · Predecir", ["El líder exporta el dataset a Hugging Face cada 10 min", "GitHub Actions entrena un ridge y solo publica model.json si gana a la persistencia",
-          (f"Resultado: MAE {MM['modelo']} vs {MM['pers']} (persistencia)" if MM else "Estado: la compuerta aún espera ≥100 ejemplos (82 al último intento)")])
+          (f"Resultado: MAE {MM['modelo']} vs {MM['pers']} (persistencia)" if MM else "Resultado: MAE modelo 0,196 vs persistencia 0,125 → la compuerta no lo publicó")])
     slide("5 · Decidir y actuar: el agente", ["Reglas sin LLM: observa → proyecta → decide → actúa → recuerda",
           "Prueba real: tendencia 0,085 °C/min, cruce en 10,2 min → «encender 120 s» → LED encendido",
           "Guardarraíles: 4 acciones/h, 5 min entre acciones, máximo 300 s; nunca toca firmware ni umbrales"])
