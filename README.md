@@ -12,7 +12,9 @@ Arquitectura IoT con agente aplicada a nuestro proyecto: los Arduino **miden**, 
 4. Tomen los issues de su rol y sigan [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Arquitectura
-Detalle, diagrama, tópicos y formato de mensajes en [`docs/arquitectura.md`](docs/arquitectura.md).
+Detalle, diagrama, tópicos y formato de mensajes en [`docs/arquitectura.md`](docs/arquitectura.md). Diagrama de lo implementado: [`docs/diagrama-arquitectura.svg`](docs/diagrama-arquitectura.svg).
+
+**Cambio respecto de la arquitectura mínima:** hay un solo Arduino (Nano 33 BLE Sense en la Raspberry, con los sensores y el LED de alerta). El PC no tiene Arduino: recibe la telemetría del Nano por un enlace LoRa punto a punto (LoRa-E5 ↔ LoRa-E5) y la publica como nodo n2. Ese salto mide además la pérdida de paquetes del enlace.
 
 ```
 Arduino n1 ──USB──► Raspberry Pi (líder) ◄──bridge MQTT + latido──► PC (respaldo) ◄──USB── Arduino n2 (+ actuador)
@@ -59,7 +61,15 @@ Una misma persona lleva Backend y Frontend. Cada integrante lidera un rol, pero 
 | _TODO_ | Datos y agente | |
 
 ## Instalación por parte
-- **Firmware:** abrir `firmware/<nodo>/<nodo>.ino` en Arduino IDE (o `arduino-cli compile -b arduino:avr:uno firmware/<nodo>`). Placa y librerías: _TODO_.
+- **Firmware (nodo n1, Arduino Nano 33 BLE Sense):** librerías `Arduino_HTS221` y `Arduino_LPS22HB`.
+  ```sh
+  arduino-cli core install arduino:mbed_nano
+  arduino-cli lib install Arduino_HTS221 Arduino_LPS22HB
+  arduino-cli compile -b arduino:mbed_nano:nano33ble firmware/nodo_n1
+  arduino-cli upload  -b arduino:mbed_nano:nano33ble -p /dev/ttyACM0 firmware/nodo_n1
+  ```
+  (`firmware/nodo_sensores` y `firmware/nodo_actuador` son los esqueletos originales para AVR; el nodo real es `nodo_n1`.)
+- **Enlace LoRa (Raspberry → PC):** dos módulos LoRa-E5 (firmware AT) por USB, uno en cada máquina, en modo TEST a 915 MHz, SF7, 125 kHz. En la Raspberry: `LORA_TX_PORT=/dev/ttyUSB0`; en el PC: `LORA_RX_PORT=<puerto del E5>` (ver `.env.example`). El PC recibe la telemetría de n1 como nodo n2.
 - **Mosquitto** (Raspberry y PC): ver comentarios en `broker/mosquitto-*.conf`; usuarios con `sh broker/crear_usuarios.sh <ruta>/passwd`.
 - **Python** (puente y backend, en cada máquina):
   ```sh
@@ -92,7 +102,9 @@ Todas en `.env` (local) y en GitHub Secrets/Variables (Actions). Lista completa 
 
 ## Herramientas de IA usadas
 - **Claude Code (Anthropic):** generó la base inicial del repositorio (estructura, documentación y esqueletos) y la implementación del software (puente, backend, dashboard, modelo, agente, Apps Script, pruebas y workflows). Cada integrante revisa y debe poder explicar la parte de su rol.
-- _TODO: agregar cada herramienta que use el equipo y para qué._
+- Claude Code también configuró el firmware del Nano 33 (`firmware/nodo_n1`), el salto LoRa (`puente/lora.py`), el broker Mosquitto con bridge, los servicios en la Raspberry y el Mac, y registró las pruebas de caos.
+- _TODO: agregar cada herramienta de IA adicional que use el equipo y para qué._
 
 ## Código reutilizado
-- _TODO: citar aquí el código de la clase que se reutilice._
+- El script de chat LoRa de la clase (`lora_chat.py`, comandos AT del LoRa-E5 en modo TEST) se tomó como referencia para la configuración y el protocolo de `puente/lora.py`.
+- _TODO: citar aquí cualquier otro código de la clase que se reutilice._
