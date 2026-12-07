@@ -1,0 +1,15 @@
+# Prueba 6 — provocar la condición que vigila el agente (2026-12-07, ~17:02Z)
+Se calentó el sensor del Nano con la mano; temperatura subió de 28,3 °C a 30,5 °C en ~30 s.
+
+[percibir]  677 lecturas de backend · modelo ninguno (persistencia) · memoria 2 corridas
+[predecir]  temp_c 29.13 · a 10 min: 29.13 (persistencia) · tendencia 0.085/min · cruza en 10.2 min
+[decidir]   encender 120 s · la tendencia cruza el umbral 30.0 en 10.2 min (< 30)
+[actuar]    decision.json e informe eqXX-20261207T1702 → Drive
+[recordar]  memoria.jsonl actualizada
+
+Puente (Raspberry, líder):
+14:02:06 puente: orden eqXX-20261207T1702 → Arduino (encender 120s, origen agente)
+14:02:06 puente: decision: decisión eqXX-20261207T1702: aceptada
+/api/estado → actuador: {'nombre': 'led_alerta', 'estado': 'encendido', 'nodo': 'n1', 'ts': '2026-12-07T17:02:06Z'}
+
+Nota: en esta ejecución el Drive era el falso (tools/drive_falso.py); falta repetirla con el Apps Script real.

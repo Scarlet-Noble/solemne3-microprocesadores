@@ -1,0 +1,9 @@
+# Prueba 1 — desconectar el USB del Arduino (2026-12-07T17:35:48Z)
+Simulación sin tocar el cable: se desvincula el dispositivo USB del Nano en la Raspberry (equivale a desenchufarlo) y se vuelve a vincular al final.
+Dispositivo USB del Nano: 1-1.3
+Antes: {'n1': (True, 'online'), 'n2': (True, 'online')}
+t=0 s: Nano desconectado
+t=1 s: {'n1': (False, 'sin_arduino'), 'n2': (True, 'online')}  <-- n1 fuera de línea
+Dashboard sigue disponible: 200 · estado a t=1 s: {'n1': (False, 'sin_arduino'), 'n2': (True, 'online')}
+--- se reconecta
+t=+4 s tras reconectar: {'n1': (True, 'online'), 'n2': (True, 'online')}  <-- n1 vuelve

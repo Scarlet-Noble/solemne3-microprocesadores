@@ -1,0 +1,8 @@
+# Prueba 7 — clave del LLM inválida (2026-12-07T17:30:42Z)
+$ GEMINI_API_KEY=clave-invalida python agente/agente.py --origen backend (SIN --sin-llm)
+WARNING agente: LLM no disponible (HTTPError): modo reglas
+[percibir]  1813 lecturas de backend · modelo ninguno (persistencia) · memoria 3 corridas
+[predecir]  temp_c 28.14 · a 10 min: 28.14 (persistencia) · tendencia -0.038/min · cruza en None min
+[decidir]   ninguna · sin riesgo: temp_c = 28.1
+[actuar]    decision.json e informe eqXX-20261207T1730 → Drive
+[recordar]  memoria.jsonl actualizada · anterior: acertó modelo (real 28.32)

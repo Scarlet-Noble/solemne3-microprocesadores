@@ -1,0 +1,5 @@
+# Modo seguro del nodo con actuador (firmware n1) (2026-12-07T17:34:20Z)
+Se detiene el puente de la Raspberry para que el Nano no reciba latidos; se le envía una orden de 300 s directamente por serie y se mide cuándo vuelve al estado seguro (LED apagado).
+14:34:23 orden enviada (encender 300 s)
+14:34:23 {"nodo":"n1","actuador":"encendido"}
+14:35:23 {"nodo":"n1","actuador":"modo_seguro"}
