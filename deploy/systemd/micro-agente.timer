@@ -1,0 +1,10 @@
+[Unit]
+Description=Micro agente cada 5 minutos
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Unit=micro-agente.service
+
+[Install]
+WantedBy=timers.target
