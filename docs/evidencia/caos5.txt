@@ -1,13 +1,13 @@
-# Prueba 5 — orden sin permiso y luego orden vencida (2026-12-07T17:30:26Z)
-## 5a. Usuario 'nodo' (sin permiso para escribir en actuador/+/cmd) publica una orden en la Raspberry
-pub nodo: rc=0
---- lo que vio el backend (vacío = el broker no entregó la orden):
-micro/eqXX/actuador/led_alerta/estado {"estado": "apagado", "nodo": "n1", "ts": "2026-12-07T17:04:06Z"}
-Timed out
---- log del broker:
+# Prueba 5 — orden sin permiso y orden vencida (hardware real, 2026-12-09, hora local UTC-3)
+Ejecutada en la Raspberry contra su Mosquitto (allow_anonymous false + ACL de broker/acl). Tópico: micro/eq01/actuador/led_alerta/cmd
 
-## 5b. Orden VENCIDA publicada con el usuario correcto (backend)
-Dec 07 14:30:33 kali python[2984]: 2026-12-07 14:30:33,750 WARNING puente: orden descartada: orden vencida
+18:27:53  Paso 1: el usuario «nodo» (que en la ACL solo LEE las órdenes) intenta publicar una orden «encender» con vencimiento válido.
+          Broker (MQTT 5, QoS 1): PUBACK con código 135 = «Not authorized». Mosquitto lo rechaza por ACL.
+          El suscriptor «backend», que lee todo el árbol, NO vio llegar el mensaje: la orden no existió para el sistema.
+18:27:55  Paso 2: el usuario correcto («backend», con permiso de escritura en cmd) publica una orden con «expira» ya pasado (20:00Z, eran las 21:27Z).
+          Broker: PUBACK código 0 (la orden es legítima por permisos y llega a cmd).
+          Puente (18:27:55): «orden descartada: orden vencida». El LED siguió «apagado» (api/estado → actuador.estado = apagado).
+          El firmware tiene además su propia comprobación (firmware/nodo_n1/nodo_n1.ino, «if (venceEn <= 0) return false») como segunda barrera.
 
-Estado final del actuador:
-{'nombre': 'led_alerta', 'estado': 'apagado', 'nodo': 'n1', 'ts': '2026-12-07T17:04:06Z'}
+Resultado: el broker rechaza la primera por ACL y el nodo descarta la segunda. El actuador no se movió en ninguno de los dos casos.
+Línea de la ACL que lo explica: «user nodo» solo tiene «topic read micro/eq01/actuador/+/cmd» (sin write).
