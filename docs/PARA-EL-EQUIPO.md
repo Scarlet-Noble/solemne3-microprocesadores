@@ -5,7 +5,7 @@
 ## Cómo revisarlo (en este orden)
 1. [`README.md`](../README.md): arquitectura, tópicos, instalación por parte y herramientas de IA usadas.
 2. [`docs/diagrama-arquitectura.svg`](diagrama-arquitectura.svg) (o `.png`): lo que está implementado; el cambio respecto de la mínima es que el PC recibe a n1 por LoRa como n2.
-3. [`docs/ficha.md`](ficha.md): ficha del proyecto (borrador, falta la aprobación del docente).
+3. [`docs/ficha.md`](ficha.md): ficha del proyecto (aprobada por el docente).
 4. [`docs/pruebas-caos.md`](pruebas-caos.md) y `docs/evidencia/`: las 7 pruebas de caos con tiempos medidos y sus logs.
 5. [`docs/guion-demo.md`](guion-demo.md): el orden de la demostración y del video de respaldo.
 6. Sin hardware: `bash tools/demo.sh` levanta todo simulado en un solo comando (http://localhost:8000, token `demo`).
