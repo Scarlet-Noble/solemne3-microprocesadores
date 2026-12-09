@@ -1,19 +1,18 @@
-# Prueba 4 — cortar internet en la Raspberry (2026-12-07T17:36:11Z)
-Se quita la ruta por defecto de la Raspberry (la red local 172.20.10.0/28 queda); un temporizador la restaura a los 80 s por seguridad.
-ruta por defecto: via 172.20.10.1 dev wlan0
-internet desde la Pi: 000 (000 = sin internet)
-t=0: seq, en_linea, líder, actuador = 2087 True raspberry apagado
-t=15 s: 2094 True raspberry apagado
---- orden manual desde el PC (red local) con internet cortado en la Raspberry
-{"publicada":true,"orden":{"id":"eqXX-m20261207T173629","actuador":"led_alerta",
-t=+4 s tras la orden: 2096 True raspberry encendido
-t=+16 s tras la orden: 2102 True raspberry apagado
-puente: 10 líneas de aviso de nube
-Dec 07 14:36:45 kali python[3243]: '[Errno 101] Network is unreachable' thrown while requesting POST https://huggingface.co/api/datasets/v117q3/micro-eqXX/preupload/main
-Dec 07 14:36:45 kali python[3243]: 2026-12-07 14:36:45,957 WARNING huggingface_hub.utils._http: '[Errno 101] Network is unreachable' thrown while requesting POST https://huggingfac
-Dec 07 14:36:45 kali python[3243]: 2026-12-07 14:36:45,958 WARNING huggingface_hub.utils._http: Retrying in 4s [Retry 3/5].
-t=80+ s (ruta restaurada): 2123 True raspberry apagado
-internet desde la Pi: 000
+# Prueba 4 — cortar internet (hardware real, 2026-12-09, hora local UTC-3)
+Raspberry y Mac comparten el hotspot del teléfono, así que apagarlo habría cortado también la red local. Para cortar SOLO internet, se quitó la ruta
+por defecto de la Raspberry (`ip route del default`): la LAN con el PC sigue, pero la Raspberry no llega a Google Drive, Hugging Face ni GitHub.
+La ruta se restauró sola a los 100 s (tarea programada antes del corte, por seguridad).
 
-Nota: la ruta por defecto se restauró a los ~80 s con el temporizador (la última verificación de internet cayó justo antes de que se aplicara; con la ruta ya restaurada: HTTP 200).
-Resultado: durante el corte la medición siguió (seq 2087 → 2123 sin saltos), el líder no cambió, y una orden manual enviada desde el PC por la red local encendió y apagó el LED. La exportación a Hugging Face reintentó y falló sin afectar al puente.
+18:52:39  ruta por defecto eliminada. Comprobación desde la Raspberry: script.google.com → sin respuesta (antes: HTTP 302)
+18:52:40  dashboard de la Raspberry (consultado desde el PC por la LAN): n1 en línea, seq 865 · temp 29,1 °C · líder = raspberry
+18:52:45  orden manual por POST /api/actuador/led_alerta (token): publicada → LED «encendido» (8 s) → «apagado» a los 10 s. El actuador responde sin internet.
+18:52:50  seq 870 · 18:53:00 seq 875 · 18:53:42 seq 896 · 18:53:52 seq 901: la medición continúa (5 lecturas cada 10 s, sin saltos)
+18:52:50  corrida del agente: «Drive no disponible … queda en caché local»; percibe 1451 lecturas del backend local, decide «ninguna · sin riesgo (29,2 °C)»
+          y deja decision.json, informe e id eq01-20261209T2152 y memoria en la caché local
+18:54:21  ruta restaurada; la Raspberry vuelve a llegar a Drive (HTTP 302)
+18:54:23  nueva corrida del agente: sincroniza con Drive. Resultado verificado en Drive: informes/eq01-20261209T2152.md existe y memoria.jsonl
+          contiene la corrida de las 21:52:50Z (hecha sin internet) además de la de 21:54:23Z
+
+Resultado: durante el corte siguieron funcionando la medición, el dashboard y el actuador en la red local; el agente decidió con el backend local, guardó en
+caché y sincronizó con Drive al volver internet. Recuperación: ≈ 2 s tras restaurar la ruta para llegar a Drive; la sincronización se confirmó en la corrida siguiente (54 s).
+Nota: el corte duró 100 s y se hizo con la ruta, no con el hotspot, para no perder la conexión entre las máquinas; el efecto para el sistema es el mismo (sin salida a internet).
