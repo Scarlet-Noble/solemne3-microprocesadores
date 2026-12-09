@@ -1,203 +1,329 @@
 #!/usr/bin/env python3
-"""Genera docs/informe.pdf (<= 6 páginas) y docs/presentacion.pptx a partir del repositorio.
+"""Genera docs/informe.pdf (máximo 6 páginas) y docs/presentacion.pptx.
 
-Requiere: pip install reportlab python-pptx   ·   Uso: python tools/construir_entregables.py
-Los resultados de las pruebas de caos salen de docs/evidencia/; si existe modelo/model.json se
-usan sus métricas reales, si no se declara que el modelo aún no se publicó.
+Basado en el generador original del equipo eq01. Revisión documental local.
+Requiere: pip install reportlab python-pptx pypdf
+Uso: python tools/construir_entregables.py
+No conecta al hardware, GitHub, MQTT ni a servicios externos.
+Los registros históricos se transcriben de las fuentes indicadas; no se simulan mediciones.
 """
 import json
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 DIAGRAMA = RAIZ / "docs" / "diagrama-arquitectura.png"
+MONTAJE = RAIZ / "docs" / "montaje.jpg"
 MODELO = RAIZ / "modelo" / "model.json"
-EQ = json.loads((RAIZ / "proyecto.json").read_text())["equipo"]
+PROYECTO = json.loads((RAIZ / "proyecto.json").read_text(encoding="utf-8"))
+EQ = PROYECTO["equipo"]
+TITULO = "Solemne 3: arquitectura IoT con agente"
+SUB = "Globo con enlace LoRa y alerta térmica anticipada"
+INTEGRANTES = ["Uriel Navarrete", "Javier Farías", "Javiera Morán", "Guillermo Navarro", "Vicente Abarca", "Gianella Catalán"]
+RECURSOS = RAIZ / "docs" / "recursos_unab"
+# Fechas de las corridas se conservan en CORRIDAS para trazabilidad interna.
+REPO = "https://github.com/Scarlet-Noble/solemne3-microprocesadores"
+COMMIT = "02bd0ae5d7762dfda32ab2bb5fe80625edc46b06"
+ROJO = "A6192E"
+OSCURO = "222222"
+GRIS = "555555"
+CLARO = "F4F4F4"
+
+# Datos históricos: resultados de entrenamiento, no recálculos ni datos sintéticos.
+CORRIDAS = [
+    ("07-12", 101, 0.1960, 0.1246, "docs/evidencia/modelo.txt"),
+    ("07-12", 108, 0.2855, 0.1117, "docs/evidencia/modelo.txt"),
+    ("07-12", 122, 0.1376, 0.1081, "47887030380"),
+    ("08-12", 287, 0.1546, 0.1502, "48000574097"),
+    ("08-12", 287, 0.1546, 0.1502, "48136558157"),
+]
 
 def metricas_modelo():
+    """Conserva la lectura de model.json del generador original, si existe."""
     if MODELO.exists():
-        m = json.loads(MODELO.read_text())
+        m = json.loads(MODELO.read_text(encoding="utf-8"))
         x = m.get("metricas", {})
-        return {"version": m.get("version"), "modelo": x.get("mae_modelo"), "pers": x.get("mae_persistencia"),
-                "mejora": x.get("mejora_pct")}
+        return {"version": m.get("version"), "modelo": x.get("mae_modelo"),
+                "pers": x.get("mae_persistencia"), "mejora": x.get("mejora_pct")}
     return None
 
 MM = metricas_modelo()
+
+def decimal(n):
+    return f"{n:.4f}".replace(".", ",")
+
 if MM:
-    Q3 = (f"Sí. La compuerta publicó el modelo (versión {MM['version']}): MAE del modelo {MM['modelo']} °C contra "
-          f"{MM['pers']} °C de la persistencia en validación ({MM['mejora']} % de mejora). El puente lo descarga y valida "
-          "versión, esquema y hash antes de usarlo.")
+    Q3 = (f"La copia local contiene model.json, versión {MM['version']}, con MAE del modelo {MM['modelo']} "
+          f"y de persistencia {MM['pers']}. La presencia del archivo no acredita su descarga o uso en el prototipo; "
+          "su utilización requiere validación en el prototipo.")
 else:
-    Q3 = ("No, con los datos disponibles. Se entrenó dos veces el 07-12 (horizonte de 10 min, 2 nodos): con 101 ejemplos el MAE del modelo fue 0,196 °C contra "
-          "0,125 °C de la persistencia, y con 108 ejemplos 0,286 °C contra 0,112 °C. La compuerta no publicó model.json en ninguna y se mantiene la persistencia más "
-          "tendencia lineal. En ~1,5 h la temperatura casi no varió (≈28 °C): suponer que no cambia ya es muy buena predicción y el ridge sobreajusta el ruido del sensor. "
-          "Hace falta mayor rango de temperatura y más horas de datos; la compuerta evitó instalar un modelo peor.")
+    Q3 = ("En las cinco ejecuciones de entrenamiento, Ridge obtuvo un error mayor que la persistencia. "
+          "La última corrida, con 287 ejemplos, obtuvo 0,1546 °C frente a 0,1502 °C. "
+          "La compuerta mantuvo la persistencia como referencia operativa y evitó desplegar un modelo de mayor error. "
+          "La predicción de respaldo conserva el último valor, mientras el agente analiza además la tendencia lineal.")
 
-TITULO = "Solemne 3 — Microprocesadores: arquitectura IoT con agente"
-SUB = f"Equipo {EQ} · Globo con enlace LoRa: alerta anticipada de temperatura alta"
-
+# Se conservan las colecciones del generador original, con redacción y fuentes revisadas.
 FICHA = [
-    ("Proyecto", "Globo con enlace LoRa: la carga se calienta al sol; se avisa antes de pasar el límite térmico"),
-    ("Sensores", "Nano 33 BLE Sense (n1): temperatura y humedad (HTS221), presión (LPS22HB). n2 (PC): receptor LoRa de n1"),
-    ("Variable crítica", "Temperatura del aire (temp_c)"),
-    ("Horizonte", "10 min: tiempo para reaccionar antes de cruzar el umbral"),
-    ("Actuador", "LED RGB integrado del Nano (representa la acción de protección)"),
-    ("Decisión", "Encender el LED si la proyección de temp_c supera 30 °C en menos de 30 min"),
-    ("Estado seguro", "LED apagado tras 60 s sin orden válida ni latido; alerta local fija si temp_c > 35 °C"),
-    ("Límites", "4 acciones por hora, 5 min entre acciones, máximo 300 s encendido"),
+    ("Proyecto", "Monitoreo de la temperatura de la carga electrónica de un globo y aviso anticipado de sobrecalentamiento."),
+    ("Sensores", "HTS221 (temperatura y humedad) y LPS22HB (presión); integrados en el Nano, único origen físico."),
+    ("Variable crítica", "Temperatura (temp_c), en °C."),
+    ("Horizonte", f"{PROYECTO['horizonte_min']} min de predicción; ventana de decisión de hasta {PROYECTO['decision']['anticipacion_min']} min."),
+    ("Actuador", "LED RGB integrado (canal rojo): representa una alerta, no un mecanismo de enfriamiento."),
+    ("Decisión", f"Alertar si se alcanza o proyecta superar {PROYECTO['decision']['umbral']:g} °C dentro de la ventana de decisión."),
+    ("Estado seguro", "Tras 60 s sin contacto válido, LED apagado, salvo alerta local si la temperatura supera 35 °C."),
+    ("Límites", "Ficha/configuración: 300 s, 4 acciones/h y 5 min de intervalo. Política local: 120 s, 2 acciones/h y 15 min."),
 ]
 
 CAOS = [
-    ("1", "Desconectar el USB del Nano", "n1 fuera de línea en 1 s; vuelve 4 s tras reconectar", "caos1.txt"),
-    ("2", "Líder (Raspberry) deja de funcionar", "El PC asume como líder en 12 s; la Raspberry lo recupera 7 s tras volver; nodo a modo seguro a los 60 s", "caos2.txt, modo-seguro.txt"),
-    ("3", "Detener Mosquitto 40 s", "Cola de 9 mensajes reenviada al volver; 34 lecturas en ambos backends, 0 saltos de seq", "caos3.txt"),
-    ("4", "Cortar internet (80 s)", "Medición continua (seq 2087→2123), orden manual desde el PC encendió el LED, exportación reintenta sin afectar", "caos4.txt"),
-    ("5", "Orden sin permiso y orden vencida", "La ACL no entrega la orden de «nodo»; la vencida se descarta («orden vencida»)", "caos5.txt"),
-    ("6", "Calentar el sensor", "Agente proyecta cruce en 10,2 min, decide «encender 120 s»; la orden llega al Nano y el LED se enciende", "caos6.txt"),
-    ("7", "Clave del LLM inválida", "«LLM no disponible (HTTPError): modo reglas»; decide y deja informe igual", "caos7.txt"),
+    ("1", "Desconexión USB por software", "n1 fuera de línea en 1 s; recuperación 4 s tras reconectar. n2 aparece activo al inicio, sin adquisición independiente.", "caos1.txt"),
+    ("2", "Detención de puente y backend del líder", "PC líder en 12 s; Raspberry recupera el rol en 7 s al volver. Dashboard del PC responde; ambos nodos sin datos.", "caos2.txt"),
+    ("3", "Detención de Mosquitto", "Interrupción de unos 41 s; cola observada de 9 mensajes y después 0. 34 lecturas consecutivas en cada backend, sin saltos en el tramo.", "caos3.txt"),
+    ("4", "Retiro de ruta a internet en Raspberry", "80 s aprox.; secuencia 2087–2123 continua. LED responde a orden manual; exportación a HF reintenta. Sincronización del agente no acreditada.", "caos4.txt"),
+    ("5", "Orden sin permiso y orden vencida", "La primera no llega al suscriptor; la segunda es descartada por el puente. LED permanece apagado.", "caos5.txt"),
+    ("6", "Calentamiento del sensor", "29,13 °C y tendencia 0,085 °C/min; cruce proyectado en 10,2 min. Orden de 120 s aceptada, LED encendido según registro. Drive simulado.", "caos6.txt"),
+    ("7", "Clave del LLM inválida", "El agente continúa en modo reglas y registra la decisión de no actuar. Servicio Drive simulado en los ensayos documentados.", "caos7.txt"),
 ]
 
 ANALISIS = [
-    ("¿Qué aporta el agente frente a una regla fija en el Arduino?",
-     "La regla fija del Nano solo reacciona cuando temp_c ya pasó 35 °C. El agente proyecta la tendencia (0,085 °C/min en la prueba 6) "
-     "y actúa 10,2 min antes del cruce de 30 °C, deja un informe con el motivo y recuerda si acertó (memoria.jsonl: «acertó modelo (real 28.32)»). "
-     "Además aplica los límites de la ficha y se puede auditar."),
-    ("¿Qué acciones hace el agente sin un humano y por qué solo esas?",
-     "Solo encender o apagar el LED, con duración máxima de 300 s, 4 acciones por hora y 5 min entre ellas (politicas.json). Es una acción reversible y "
-     "de bajo riesgo. Nunca cambia firmware ni umbrales: los propone y el nodo los valida. Una orden manual manda 10 min sobre el agente."),
-    ("¿El modelo le gana a la persistencia?", Q3),
-    ("¿Por qué los nodos solo abren conexiones salientes?",
-     "Un nodo que no escucha no tiene un puerto que atacar desde la red: el Nano solo habla por USB con su puente y el puente solo se conecta al broker. "
-     "Toda orden se valida antes de aplicarse (esquema, id, vencimiento, acción permitida), y la prueba 5 mostró que una orden de un usuario sin permiso "
-     "no llega y que una vencida se descarta."),
-    ("¿Qué QoS en telemetría y órdenes, y qué pasa si se corta la red?",
-     "QoS 1 en ambas. La telemetría pasa por una cola SQLite que solo se borra tras el PUBACK: en la prueba 3 se acumularon 9 mensajes y se reenviaron sin saltos de seq. "
-     "Las órdenes llevan id y vencimiento, así que un reenvío no se aplica dos veces ni tarde. El salto LoRa es de mejor esfuerzo (sin reintentos); su pérdida se mide con un contador propio."),
-    ("Según la hoja de datos, ¿cuándo discrepan dos lecturas y cuál se usa?",
-     "HTS221: ±0,5 °C de temperatura (15–40 °C) y ±3,5 %HR de humedad; LPS22HB: ±0,1 hPa de presión. En este montaje n2 no es un sensor distinto sino la copia de n1 "
-     "recibida por LoRa, por lo que solo difieren por el desfase de hasta 5 s del envío. El valor de referencia es el de n1 (origen); los de n2 sirven para medir el enlace."),
-    ("¿Qué límite de un plan gratuito afectó al sistema?",
-     "Los runners de GitHub Actions no alcanzan la red local, así que el agente en la nube lee el dataset exportado a Hugging Face cada 10 min (latencia de hasta 10 min). "
-     "También el cuello de la Raspberry 3 B+ (905 MB de RAM, avisos de bajo voltaje) obliga a mantener el puente liviano y la cola local, y el modelo necesitó ≥100 ejemplos "
-     "(más de 1,5 h de datos) antes de que la compuerta pudiera evaluarlo."),
+    ("Anticipación frente al control local", "La regla local del firmware reacciona a una temperatura superior a 35 °C en modo seguro. El agente, en cambio, evalúa la evolución de las mediciones y puede avisar antes de alcanzar 30 °C. En el ensayo 6, calculó un cruce en (30 - 29,13) / 0,085 = 10,24 min. Es una estimación, no un tiempo futuro medido. La decisión quedó registrada y el LED se encendió según el estado publicado."),
+    ("Acciones y restricciones", "El agente solo puede ordenar encender o apagar el LED, además de registrar decisiones y emitir alertas si el canal está configurado. La acción es reversible y de bajo riesgo. No modifica firmware ni umbrales; solo puede proponer cambios. La orden manual tiene prioridad durante 10 min. La política local es más restrictiva que la ficha: 120 s frente a 300 s, 2 frente a 4 acciones/h y 15 frente a 5 min de espera. Los límites de la política local son los aplicables cuando no se dispone de la configuración remota."),
+    ("Comparación predictiva", Q3),
+    ("Seguridad de las comunicaciones", "El Nano no expone servicios de red: utiliza USB serie; los puentes inician conexiones hacia el broker y el líder hacia servicios externos. Así se reduce la exposición a conexiones directas no autorizadas y la explotación de servicios abiertos. El broker y la API sí escuchan en la red local; no equivale a seguridad total. Las listas de control de acceso (ACL) restringen las operaciones por usuario y las órdenes se validan antes de ejecutarse."),
+    ("Calidad de servicio y desconexiones", "MQTT utiliza QoS 1 (calidad de servicio: entrega al menos una vez), tanto en telemetría como en órdenes. Una confirmación PUBACK permite retirar la telemetría de la cola SQLite. Puede haber duplicados: el backend identifica registros repetidos y las órdenes llevan identificador y vencimiento. LoRa no usa este mecanismo de confirmación: el enlace es de mejor esfuerzo y el receptor registra pérdidas. En el ensayo 3 no hubo saltos en las 34 lecturas examinadas."),
+    ("Discrepancia entre mediciones", "El HTS221 especifica exactitud de ±0,5 °C entre 15 y 40 °C y ±3,5 puntos porcentuales de humedad relativa entre 20 y 80 %HR [2]. El LPS22HB presenta una exactitud absoluta típica de ±1 hPa sin calibración de un punto, entre 0 y 65 °C [3]. Para dos sensores independientes, la suma de las exactitudes orienta un criterio inicial de discrepancia: 1 °C, 7 puntos de %HR o 2 hPa, según variable y condiciones; no son límites garantizados. Aquí n2 reproduce n1 por LoRa; no hay comparación entre sensores independientes. El agente promedia lecturas recientes de ambos identificadores: la retransmisión puede alterar la ponderación. La mejora es preservar el origen físico, evitar duplicar observaciones y definir una regla de selección para una segunda fuente real."),
+    ("Restricciones de servicios externos", "Las cuentas de servicio no disponen de cuota propia de almacenamiento en Drive [5]. Para abordar esta restricción se implementó un endpoint de Apps Script, que recibe solicitudes autenticadas de escritura de informes y memoria. El mecanismo se ensayó mediante un sustituto local; no se registró el agotamiento de una cuota del plan gratuito."),
 ]
 
 PENDIENTES = [
-    "Ficha: aprobación del docente.",
-    "Agente con Google Drive real (Apps Script publicado y carpeta compartida con el docente); las pruebas se hicieron con el Drive falso.",
-    "Pruebas 1, 2 y 4 se simularon por software desde la red; en la demo se repiten físicamente.",
-    "n2 no tiene sensores propios: si cae la Raspberry también deja de recibir datos (con un segundo Arduino sería independiente).",
+    "Incorporar una segunda fuente sensorial para mantener la adquisición cuando falle el nodo original.",
+    "Ampliar la adquisición con variación térmica controlada y distinguir las observaciones por su origen físico; separar las ventanas de entrenamiento y validación para evitar solapamientos.",
+    "Evaluar la recuperación de extremo a extremo, incluida la sincronización del agente con los servicios externos.",
+]
+
+FUENTES = [
+    ("[1] Arduino. (s. f.). Nano 33 BLE Sense. Documentación de la placa.", "https://docs.arduino.cc/hardware/nano-33-ble-sense"),
+    ("[2] STMicroelectronics. (s. f.). HTS221: sensor de humedad y temperatura. Ficha técnica.", "https://www.st.com/en/mems-and-sensors/hts221.html"),
+    ("[3] STMicroelectronics. (s. f.). LPS22HB: barómetro digital. Ficha técnica.", "https://www.st.com/resource/en/datasheet/lps22hb.pdf"),
+    ("[4] Equipo eq01. (2026). Repositorio, código y registros experimentales (revisión 02bd0ae).", REPO+"/tree/"+COMMIT),
+    ("[5] Google for Developers. (s. f.). Google Drive API: resolución de errores de almacenamiento.", "https://developers.google.com/workspace/drive/api/guides/handle-errors"),
 ]
 
 # ---------------------------------------------------------------- PDF
+# El diseño conserva ReportLab y los nombres de las funciones del script original.
 def informe():
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.units import cm
-    from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.lib.enums import TA_LEFT, TA_CENTER, TA_JUSTIFY
+    from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, PageBreak
+    from reportlab.lib.utils import ImageReader
+    from pypdf import PdfReader
+    from xml.sax.saxutils import escape
 
-    ss = getSampleStyleSheet()
-    base = ParagraphStyle("b", parent=ss["Normal"], fontName="Helvetica", fontSize=9, leading=11.5)
-    h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontSize=17, spaceAfter=2)
-    h2 = ParagraphStyle("h2", parent=ss["Heading2"], fontSize=12, spaceBefore=8, spaceAfter=3)
-    peq = ParagraphStyle("p", parent=base, fontSize=8, leading=10)
+    red, gray = colors.HexColor("#"+ROJO), colors.HexColor("#"+GRIS)
+    base = ParagraphStyle("base", fontName="Helvetica", fontSize=10.2, leading=13.4, alignment=TA_JUSTIFY, spaceAfter=7)
+    h1 = ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=16, leading=19, textColor=red, spaceAfter=9)
+    h2 = ParagraphStyle("h2", fontName="Helvetica-Bold", fontSize=12, leading=15, spaceBefore=7, spaceAfter=4)
+    peq = ParagraphStyle("peq", parent=base, fontSize=8.5, leading=10.5, alignment=TA_LEFT, spaceAfter=3)
+    cap = ParagraphStyle("cap", parent=peq, fontSize=8.5, textColor=gray, alignment=TA_CENTER, spaceBefore=4, spaceAfter=6)
+    port = ParagraphStyle("port", fontName="Helvetica-Bold", fontSize=22, leading=26, textColor=red, spaceAfter=8)
+    sub = ParagraphStyle("sub", fontName="Helvetica", fontSize=14, leading=18, spaceAfter=12)
+    meta = ParagraphStyle("meta", parent=base, alignment=TA_LEFT, fontSize=10, leading=13, spaceAfter=3)
+    tbl = ParagraphStyle("tbl", parent=peq, fontSize=8.8, leading=11, spaceAfter=0)
+    tblhead = ParagraphStyle("tblhead", parent=tbl, fontName="Helvetica-Bold", textColor=colors.white)
+    W = A4[0] - 4.0*cm - 12  # espacio útil dentro del marco
+    e = []
+    def P(t, st=base): return Paragraph(t, st)
+    def h(t): e.append(P(t,h1))
+    def hsub(t): e.append(P(t,h2))
+    def body(t): e.append(P(t))
+    def caption(t): e.append(P(t,cap))
     def tabla(filas, anchos, cab=None):
-        data = ([[Paragraph(f"<b>{c}</b>", peq) for c in cab]] if cab else []) + [[Paragraph(str(c), peq) for c in f] for f in filas]
-        t = Table(data, colWidths=anchos, repeatRows=1 if cab else 0)
-        t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.4, colors.grey), ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                               ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#eef2f7") if cab else colors.white),
-                               ("TOPPADDING", (0, 0), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2)]))
-        return t
+        def celda(c):
+            c = str(c)
+            if c.startswith("caos") and c.endswith(".txt"):
+                return P(f'<link href="{REPO}/blob/{COMMIT}/docs/evidencia/{c}" color="#A6192E">{escape(c)}</link>',tbl)
+            return P(escape(c),tbl)
+        data = ([[P(escape(str(c)),tblhead) for c in cab]] if cab else []) + [[celda(c) for c in f] for f in filas]
+        t = Table(data, colWidths=anchos, repeatRows=1 if cab else 0, hAlign="CENTER")
+        cmds = [("VALIGN",(0,0),(-1,-1),"TOP"),("TOPPADDING",(0,0),(-1,-1),5),("BOTTOMPADDING",(0,0),(-1,-1),5),("LEFTPADDING",(0,0),(-1,-1),6),("RIGHTPADDING",(0,0),(-1,-1),6),("LINEBELOW",(0,0),(-1,-1),0.3,colors.HexColor("#D4D4D4"))]
+        if cab: cmds += [("BACKGROUND",(0,0),(-1,0),red),("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.white,colors.HexColor("#F4F4F4")])]
+        else: cmds += [("ROWBACKGROUNDS",(0,0),(-1,-1),[colors.white,colors.HexColor("#F4F4F4")])]
+        t.setStyle(TableStyle(cmds)); return t
+    def img(path,w,hmax):
+        iw,ih=ImageReader(str(path)).getSize(); scale=min(w/iw,hmax/ih)
+        return Image(str(path),width=iw*scale,height=ih*scale)
+    def page(): e.append(PageBreak())
+    def frame(c,doc):
+        c.setStrokeColor(red); c.setLineWidth(1.2); c.line(2*cm,A4[1]-1.3*cm,A4[0]-2*cm,A4[1]-1.3*cm)
+        c.setFont("Helvetica",8); c.setFillColor(gray)
+        c.drawString(2*cm,A4[1]-1.05*cm,"UNIVERSIDAD ANDRÉS BELLO  |  PROGRAMACIÓN DE MICROPROCESADORES")
+        c.line(2*cm,1.35*cm,A4[0]-2*cm,1.35*cm)
+        c.drawString(2*cm,1.0*cm,"Solemne 3 · Equipo "+EQ)
+        c.drawRightString(A4[0]-2*cm,1.0*cm,str(doc.page))
 
-    out = RAIZ / "docs" / "informe.pdf"
-    doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.5 * cm, bottomMargin=1.5 * cm,
-                            title=TITULO, author=f"Equipo {EQ}")
-    W = A4[0] - 3.6 * cm
-    e = [Paragraph(TITULO, h1), Paragraph(SUB, base), Spacer(1, 6)]
-    e += [Paragraph("1. Proyecto y ficha", h2), tabla(FICHA, [3.2 * cm, W - 3.2 * cm])]
-    e += [Paragraph("2. Arquitectura implementada", h2)]
+    # 1. Identificación, contexto y objetivos (portada compacta para respetar el límite).
+    e.extend([P(TITULO,port),P(SUB,sub),P("Asignatura: Programación de Microprocesadores · NRC 8339",meta),P("Docente: Efraín Campusano · Grupo B / Equipo "+EQ,meta),P("Integrantes: "+", ".join(INTEGRANTES),meta),P("Fecha de entrega: 10 de diciembre de 2026",meta),Spacer(1,8)])
+    h("1. Introducción y contexto del problema")
+    body("La exposición de una carga electrónica a condiciones ambientales variables puede elevar su temperatura y comprometer su funcionamiento. El prototipo estudia cómo medir esa variable, transmitirla a través de un enlace inalámbrico y generar una alerta antes de alcanzar un umbral térmico. Se plantea como un sistema de Internet de las cosas (IoT), en el que dispositivos físicos y servicios informáticos intercambian información para apoyar una decisión.")
+    hsub("1.1 Objetivos")
+    body("<b>Objetivo general.</b> Implementar y evaluar un sistema de monitoreo ambiental con comunicación LoRa, predicción térmica y un agente que pueda emitir una alerta física, manteniendo servicios disponibles ante fallas.")
+    body("<b>Objetivos específicos.</b> Adquirir y validar temperatura, humedad y presión; distribuir y almacenar las mediciones; comparar una predicción a 10 minutos con una referencia simple; aplicar decisiones acotadas sobre el LED; y analizar la recuperación del sistema mediante siete pruebas de caos.")
+    hsub("1.2 Alcance del prototipo")
+    body("El montaje dispone de un Arduino Nano 33 BLE Sense, dos módulos LoRa-E5 y dos computadores (Raspberry Pi y PC). El segundo identificador de nodo corresponde a una retransmisión, no a otro Arduino con sensores propios. Se evalúan la comunicación, el procesamiento y la alerta térmica en las condiciones registradas, sin atribuir al prototipo una operación en vuelo ni una capacidad de enfriamiento que no se haya demostrado [4].")
+    hsub("Índice")
+    e.append(tabla([("1. Introducción y contexto del problema", "1"),("2. Arquitectura y adquisición", "2"),("3. Comunicación, almacenamiento y continuidad", "3"),("4. Datos y evaluación predictiva", "4"),("5. Agente y evaluación experimental", "5"),("6. Discusión, conclusiones y referencias", "6")],[W*.89,W*.11]))
+
+    # 2. Montaje y parámetros.
+    page(); h("2. Arquitectura y adquisición")
+    body("El Arduino incorpora los sensores HTS221, para temperatura y humedad relativa, y LPS22HB, para presión atmosférica [1–3]. La Raspberry Pi recibe las mediciones por USB serie; el enlace LoRa transmite una copia hacia el PC. LoRa es una tecnología de comunicación inalámbrica de largo alcance y baja tasa de datos. En este montaje se configura un enlace punto a punto a 915 MHz, con factor de expansión SF7 y ancho de banda de 125 kHz, según el código [4].")
     if DIAGRAMA.exists():
-        e += [Image(str(DIAGRAMA), width=W, height=W * 658 / 1378)]
-    e += [Spacer(1, 4), Paragraph(
-        "Un solo Arduino (Nano 33 BLE Sense) conectado a la Raspberry Pi mide y controla el LED. El puente de la Raspberry lo publica en Mosquitto (QoS 1, cola local, Last Will) "
-        "y reenvía la telemetría por un enlace LoRa punto a punto (LoRa-E5, 915 MHz, SF7) al PC, cuyo puente la publica como nodo n2. Ambos brokers se enlazan con un bridge sobre "
-        "micro/eq01/#; cada máquina corre su backend FastAPI con SQLite y el dashboard. El líder (Raspberry, latido cada 5 s, relevo a los 15 s) exporta el dataset a Hugging Face, "
-        "descarga model.json y decision.json y los publica tras validarlos. <b>Cambio respecto de la mínima:</b> el PC no tiene Arduino; recibe a n1 por LoRa, lo que además permite medir la pérdida del enlace.", base)]
-    e += [Paragraph("3. Implementación por componente", h2)]
-    comp = [
-        ("Firmware (n1)", "Nano 33 BLE Sense: lecturas cada 2 s con millis(), descarta NaN y valores fuera de rango, órdenes ORDEN,id,acción,duración,vence con descarte de vencidas, repetidas y duración sobre 300 s; modo seguro a los 60 s (medido: 60 s exactos)."),
-        ("Redes y MQTT", "Mosquitto 2.0 (Raspberry) y 2.1 (Mac) con allow_anonymous false, usuarios por rol (nodo, backend, agente, lider, bridge), ACL de mínimo privilegio, persistencia, Last Will y bridge probado en ambos sentidos."),
-        ("Clúster", "Elección por latido retenido; el respaldo asume en 12 s y la Raspberry recupera el liderazgo en 7 s. Cada máquina guarda su propia base."),
-        ("Backend y frontend", "FastAPI + SQLite: /api/lecturas, /estado, /decisiones, /ordenes, /actuador/{nombre} (token), /stream (SSE), /salud. Dashboard sin CDNs con aviso de sistema degradado y orden manual con confirmación. Más de 40 pruebas automáticas en GitHub Actions."),
-        ("Datos y modelo", "El líder exporta un CSV por máquina cada 10 min a Hugging Face; el workflow entrena un ridge en Python puro y solo publica model.json si su error de validación es menor que el de la persistencia."),
-        ("Agente", "Reglas (sin LLM): observa → proyecta → decide → actúa → recuerda; decision.json e informes con id determinista, guardarraíles en politicas.json y modo reglas si falla el LLM."),
-    ]
-    e += [tabla(comp, [3.2 * cm, W - 3.2 * cm])]
-    e += [Paragraph("4. Pruebas de caos (tiempos medidos el 07-12-2026)", h2),
-          tabla(CAOS, [0.8 * cm, 4.2 * cm, W - 8.2 * cm, 3.2 * cm], ["#", "Falla provocada", "Resultado medido", "Evidencia (docs/evidencia/)"])]
-    e += [Spacer(1, 3), Paragraph("Las pruebas 1, 2 y 4 se simularon por software (unbind USB, detener servicios, quitar la ruta por defecto); en la demostración se repiten físicamente.", peq)]
-    e += [Paragraph("5. Preguntas de análisis", h2)]
-    for i, (q, a) in enumerate(ANALISIS, 1):
-        e += [Paragraph(f"<b>{i}. {q}</b>", base), Paragraph(a, base), Spacer(1, 3)]
-    e += [Paragraph("6. Estado y pendientes", h2)] + [Paragraph("• " + p, base) for p in PENDIENTES]
-    e += [Spacer(1, 4), Paragraph("Herramientas de IA usadas: Claude Code (Anthropic) para la base del repositorio, el software, el firmware del Nano, el salto LoRa y el registro de pruebas; cada integrante revisó y debe poder explicar su parte.", peq)]
-    doc.build(e)
-    from reportlab.lib.utils import ImageReader  # noqa: F401
-    import subprocess
-    try:
-        paginas = int(subprocess.run(["mdls", "-name", "kMDItemNumberOfPages", "-raw", str(out)], capture_output=True, text=True).stdout.strip())
-    except Exception:
-        paginas = None
-    print(f"docs/informe.pdf generado ({paginas if paginas else '?'} páginas)")
+        e.append(img(DIAGRAMA,W,6.4*cm)); caption("Figura 1. Arquitectura implementada. Fuente: diagrama del repositorio del equipo [4].")
+    if MONTAJE.exists():
+        foto=img(MONTAJE,4.2*cm,6.0*cm)
+        t=Table([[foto,P("<b>Montaje físico.</b> Se observa una Raspberry Pi, una placa de formato Nano y dos módulos con antena. La imagen respalda la presencia de los componentes; no permite certificar el recorrido completo de los cables ni una prueba funcional. Las mediciones salen del Nano conectado por USB, y el receptor LoRa publica la copia como n2.")]],colWidths=[4.5*cm,W-4.5*cm]); t.setStyle(TableStyle([("VALIGN",(0,0),(-1,-1),"MIDDLE"),("LEFTPADDING",(0,0),(-1,-1),5),("RIGHTPADDING",(0,0),(-1,-1),5)]));e.append(t);caption("Figura 2. Montaje experimental. Fuente: registro fotográfico del equipo.")
+    else: body("La fotografía del montaje no está disponible en esta copia local.")
+    hsub("2.1 Parámetros de adquisición y control")
+    e.append(tabla([("Lectura", "Cada 2 s (0,5 Hz); temporización no bloqueante con millis()."),("Temperatura / humedad", "HTS221; °C y %HR. Rango de validación: −40 a 120 °C; 0 a 100 %HR."),("Presión", "LPS22HB; 26 a 126 kPa."),("Actuador", FICHA[4][1]),("Decisión", FICHA[5][1]+" "+FICHA[3][1])],[W*.29,W*.71],["Parámetro","Configuración del prototipo"]));caption("Tabla 1. Parámetros definidos en firmware y proyecto.json [4]. Los rangos no equivalen a exactitud.")
+
+    # 3. Redes, respaldo y visualización.
+    page(); h("3. Comunicación, almacenamiento y continuidad")
+    hsub("3.1 Flujo de información y calidad de servicio")
+    body("El programa del Arduino descarta lecturas inválidas o fuera de rango y envía las válidas en formato JSON (texto estructurado). Un programa puente en Python añade la fecha y hora de recepción y publica la telemetría, es decir, las mediciones transmitidas a distancia. MQTT distribuye esos mensajes mediante publicación y suscripción; Mosquitto actúa como intermediario o broker. Los brokers de la Raspberry y el PC se vinculan mediante un bridge, un enlace que comparte los mensajes del equipo.")
+    body(ANALISIS[4][1])
+    hsub("3.2 Clúster y liderazgo")
+    body("El clúster es el conjunto de las dos máquinas que cooperan para mantener los servicios disponibles. La Raspberry tiene prioridad como líder: coordina la exportación de datos y la descarga de modelos y decisiones. Emite un latido cada 5 s; cuando el respaldo deja de observar un latido válido durante 15 s, puede asumir el rol. Un mensaje retenido antiguo no demuestra que el líder continúe activo. El relevo observado fue de 12 s y el retorno a la Raspberry de 7 s en el ensayo 2 [4].")
+    body("Esta elección mantiene los servicios de procesamiento y visualización, pero no garantiza adquisición independiente si falla el único Arduino o su conexión. Una partición de red también puede producir liderazgo simultáneo temporal, pues no se utiliza un protocolo de consenso con quórum.")
+    hsub("3.3 Almacenamiento y visualización")
+    body("Cada máquina ejecuta FastAPI, que proporciona la interfaz de programación (API) para consultar y controlar el sistema, y SQLite, una base de datos local. El dashboard o panel web muestra lecturas, estado de los nodos, líder, predicción, actuador y decisiones. La actualización se realiza mediante SSE (eventos enviados por el servidor), sin depender de servicios externos para la interfaz. El flujo de integración continua de GitHub Actions registró 42 pruebas Python aprobadas y compilación de firmware exitosa [4].")
+    hsub("3.4 Seguridad de las comunicaciones")
+    body(ANALISIS[3][1])
+    body("El ensayo 5 demuestra que una publicación no autorizada no llegó a los suscriptores y que el puente descartó una orden vencida. No demuestra cifrado de extremo a extremo; TLS no está acreditado en la configuración consultada.")
+    e.append(tabla([("Telemetría y órdenes", "QoS 1; identificadores, cola y vencimiento según tipo."),("Latido / relevo", "5 s / 15 s de ausencia; 12 s observados en el ensayo."),("Orden manual", "Autenticada; prioridad de 10 min sobre el agente.")],[W*.34,W*.66],["Mecanismo","Función"]));caption("Tabla 2. Controles de continuidad y comunicación [4].")
+
+    # 4. Modelo y discrepancias.
+    page();h("4. Datos y evaluación predictiva")
+    hsub("4.1 Preparación de los datos")
+    body("El líder está configurado para exportar los datos cada 10 minutos a Hugging Face, plataforma de alojamiento de conjuntos de datos. El entrenamiento agrupa las mediciones por identificador de nodo, las remuestrea cada 60 s y utiliza ventanas de 10 observaciones anteriores. El objetivo es estimar la temperatura 10 minutos después. Una ventana de datos de un minuto por observación reduce el volumen de cálculo frente a la lectura original de 2 s. El código realiza una división cronológica y selecciona el parámetro de regularización de la regresión Ridge dentro del conjunto de entrenamiento [4].")
+    hsub("4.2 Comparación con la persistencia")
+    body("La persistencia predice que la temperatura futura será igual a la actual. Ridge es una regresión que penaliza coeficientes demasiado grandes para reducir el ajuste excesivo al ruido. El error absoluto medio (MAE) expresa la diferencia absoluta promedio entre la predicción y la observación real, en °C: cuanto menor es, mejor. La compuerta solo permite publicar model.json si el MAE de Ridge es estrictamente menor que el de la persistencia.")
+    e.append(tabla([(str(i),str(n),decimal(m),decimal(p),"Rechazado") for i,(_,n,m,p,_) in enumerate(CORRIDAS,1)],[W*.14,W*.19,W*.2,W*.22,W*.25],["Ensayo","Ejemplos","MAE Ridge","MAE persist.","Compuerta"]));caption("Tabla 3. Resultados de las ejecuciones de entrenamiento (MAE en °C). Fuente: registro modelo.txt y GitHub Actions [4].")
+    body(ANALISIS[2][1])
+    body("Las dos últimas ejecuciones obtuvieron métricas iguales. La diferencia de 0,0044 °C en la última corrida es pequeña, pero no satisface la condición de publicación. Una posible explicación es la escasa variación térmica de los registros iniciales; no se ha demostrado que sea la única causa. La compuerta evita instalar un modelo inferior en esa validación.")
+    hsub("4.3 Exactitud y origen de las observaciones")
+    body(ANALISIS[5][1])
+    body("El entrenamiento usa los dos identificadores y elimina duplicados por nodo y marca de tiempo, no por origen físico. Por ello, dos archivos CSV o dos identificadores no representan necesariamente dos experimentos independientes. La revisión futura debería evaluar ventanas sin solapamiento temporal entre el objetivo de entrenamiento y el inicio de validación.")
+
+    # 5. Agente y evidencias: tabla de pruebas completa.
+    page();h("5. Agente y evaluación experimental")
+    body("El agente observa los datos, proyecta el riesgo, decide mediante reglas deterministas, genera una orden y registra el resultado para evaluarlo posteriormente. Un modelo de lenguaje (LLM) puede redactar el informe, pero no es necesario para decidir. El puente del líder valida la decisión antes de publicar la orden MQTT; el Arduino verifica su vencimiento, acción y duración.")
+    body(ANALISIS[0][1])
+    body(ANALISIS[1][1])
+    hsub("5.1 Resultados de las pruebas de caos")
+    body("Las pruebas de caos provocan fallas controladas para observar la continuidad y recuperación del sistema. La siguiente tabla resume el procedimiento y los resultados de cada ensayo.")
+    e.append(tabla(CAOS,[W*.05,W*.24,W*.51,W*.20],["#","Falla / método","Resultado y alcance registrado","Registro [4]"]));caption("Tabla 4. Ensayos de caos. Fuente: docs/evidencia/ y docs/pruebas-caos.md.")
+    body("El ensayo adicional de modo seguro registra una orden directa de 300 s y el cambio a modo seguro 60 s después, al detener el puente (modo-seguro.txt). La alerta local a 35 °C es la excepción definida en el firmware. La inducción por software de las fallas 1, 2 y 4 permitió aislar los servicios afectados; en el ensayo 6 se evaluó el intercambio de decisiones con un sustituto de Drive.")
+
+    # 6. Discusión y referencias.
+    page();h("6. Discusión, conclusiones y referencias")
+    hsub("6.1 Servicios externos y alcance de la validación")
+    body(ANALISIS[6][1])
+    body("El sistema dispone de mecanismos de caché local, reintento de exportación y un modo de reglas independiente del LLM. Los registros permiten observar esos comportamientos en los escenarios ensayados, pero no acreditan el ciclo completo con almacenamiento real en Drive ni el envío de una alerta externa. ")
+    hsub("6.2 Limitaciones y trabajo futuro")
+    for t in PENDIENTES: body("• "+t)
+    hsub("6.3 Conclusiones")
+    body("Los registros examinados muestran que el prototipo puede adquirir y distribuir mediciones, almacenar información y generar una alerta térmica mediante reglas. La recuperación del broker y el relevo del líder se observaron en los ensayos registrados. La comparación predictiva muestra que una estrategia simple puede ser más adecuada que un modelo entrenado cuando este no mejora el error de validación; la compuerta cumple su función de selección.")
+    body("La redundancia de servicios no equivale a redundancia de sensores. Incorporar una fuente de adquisición independiente y evaluar la recuperación de extremo a extremo permitiría ampliar la continuidad del sistema.")
+    hsub("Referencias")
+    for label,url in FUENTES:
+        e.append(P(escape(label)+(f' <link href="{url}" color="#A6192E">[Fuente]</link>' if url else ""),peq))
+    e.append(P('Evidencias: <link href="'+REPO+'/tree/'+COMMIT+'/docs/evidencia" color="#A6192E">registros de caos y modelo</link>; <link href="'+REPO+'/actions/runs/47933448807" color="#A6192E">CI (42 pruebas)</link>; '+', '.join(f'<link href="{REPO}/actions/runs/{r}" color="#A6192E">{r}</link>' for r in ['47887030380','48000574097','48136558157'])+'.',peq))
+    out=RAIZ/"docs"/"informe.pdf";out.parent.mkdir(parents=True,exist_ok=True)
+    tmp=out.with_name("informe_temporal.pdf")
+    doc=SimpleDocTemplate(str(tmp),pagesize=A4,leftMargin=2*cm,rightMargin=2*cm,topMargin=1.7*cm,bottomMargin=1.65*cm,title=TITULO,author="Equipo "+EQ)
+    doc.build(e,onFirstPage=frame,onLaterPages=frame)
+    paginas=len(PdfReader(str(tmp)).pages)
+    if paginas>6:
+        raise ValueError(f"El informe tiene {paginas} páginas (máximo 6). Se conserva la versión anterior; revisar informe_temporal.pdf.")
+    tmp.replace(out)
+    print(f"docs/informe.pdf generado ({paginas} páginas; máximo 6)")
 
 # ---------------------------------------------------------------- PPT
+# Mantiene python-pptx, la secuencia de la rúbrica y el diagrama original.
 def presentacion():
     from pptx import Presentation
     from pptx.dml.color import RGBColor
     from pptx.util import Inches, Pt
+    from pptx.enum.shapes import MSO_SHAPE
+    from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+    from PIL import Image as PILImage
+    p=Presentation();p.slide_width=Inches(10.6667);p.slide_height=Inches(8)
+    red=RGBColor.from_string(ROJO);dark=RGBColor.from_string(OSCURO);gray=RGBColor.from_string(GRIS);white=RGBColor(255,255,255);light=RGBColor.from_string(CLARO)
+    def rect(s,x,y,w,h,color):
+        sh=s.shapes.add_shape(MSO_SHAPE.RECTANGLE,Inches(x),Inches(y),Inches(w),Inches(h));sh.fill.solid();sh.fill.fore_color.rgb=color;sh.line.fill.background();return sh
+    def text(s,t,x,y,w,h,size=20,bold=False,color=dark,align=PP_ALIGN.LEFT):
+        tf=s.shapes.add_textbox(Inches(x),Inches(y),Inches(w),Inches(h)).text_frame;tf.clear();tf.word_wrap=True;tf.margin_left=Pt(0);tf.margin_right=Pt(0);tf.margin_top=Pt(0);tf.margin_bottom=Pt(0)
+        for i,line in enumerate(t.split('\n')):
+            par=tf.paragraphs[0] if i==0 else tf.add_paragraph();par.text=line;par.alignment=align;par.font.name="Arial";par.font.size=Pt(size);par.font.bold=bold;par.font.color.rgb=color;par.space_after=Pt(4)
+        return tf
+    def slide(titulo,source="Fuente: repositorio eq01 [4]."):
+        s=p.slides.add_slide(p.slide_layouts[6])
+        banner=RECURSOS/"banner_unab.jpg"; logo=RECURSOS/"logo_unab.png"
+        if banner.exists(): s.shapes.add_picture(str(banner),0,0,width=p.slide_width,height=Inches(.94))
+        else: rect(s,0,0,10.667,.94,red)
+        if logo.exists(): image(s,logo,9.58,.065,.90,.81)
+        text(s,titulo,.35,.22,9.03,.55,24 if len(titulo)>43 else 26,True,white)
+        rect(s,.35,7.48,9.97,.025,red);text(s,source,.36,7.56,9.25,.33,9,False,gray);text(s,str(len(p.slides)),9.85,7.55,.43,.35,11,False,gray,PP_ALIGN.RIGHT);return s
+    def label(s,t,x,y,w): text(s,t,x,y,w,.36,16,True,red)
+    def block(s,title,content,x,y,w,h):
+        rect(s,x,y,w,h,light);text(s,title,x+.15,y+.13,w-.3,.42,18,True,red);text(s,content,x+.15,y+.65,w-.3,h-.77,17,False,dark)
+    def image(s,path,x,y,w,h):
+        with PILImage.open(path) as im: iw,ih=im.size
+        f=min(w/iw,h/ih);s.shapes.add_picture(str(path),Inches(x+(w-iw*f)/2),Inches(y+(h-ih*f)/2),width=Inches(iw*f),height=Inches(ih*f))
+    def table(s,rows,widths,x,y,h,fs=15):
+        shape=s.shapes.add_table(len(rows),len(widths),Inches(x),Inches(y),Inches(sum(widths)),Inches(h));t=shape.table
+        for j,w in enumerate(widths):t.columns[j].width=Inches(w)
+        for i,row in enumerate(rows):
+            for j,v in enumerate(row):
+                c=t.cell(i,j);c.text=str(v);c.margin_left=Pt(7);c.margin_right=Pt(7);c.margin_top=Pt(5);c.margin_bottom=Pt(5);c.fill.solid();c.fill.fore_color.rgb=red if i==0 else (light if i%2==1 else white);c.vertical_anchor=MSO_ANCHOR.MIDDLE
+                for par in c.text_frame.paragraphs:par.font.name="Arial";par.font.size=Pt(fs);par.font.bold=(i==0);par.font.color.rgb=white if i==0 else dark;par.space_after=Pt(0)
+        return t
 
-    p = Presentation(); p.slide_width, p.slide_height = Inches(13.333), Inches(7.5)
-    azul = RGBColor(0x1F, 0x3A, 0x5F)
-    def slide(titulo, lineas=None, imagen=None, tabla=None):
-        s = p.slides.add_slide(p.slide_layouts[6])
-        tb = s.shapes.add_textbox(Inches(0.6), Inches(0.35), Inches(12), Inches(0.9)).text_frame
-        tb.text = titulo; r = tb.paragraphs[0].runs[0]; r.font.size = Pt(32); r.font.bold = True; r.font.color.rgb = azul
-        top = 1.4
-        if imagen:
-            s.shapes.add_picture(str(imagen), Inches(0.6), Inches(top), width=Inches(12.1)); top += 5.2
-        if lineas:
-            box = s.shapes.add_textbox(Inches(0.7), Inches(top), Inches(12), Inches(5.5)).text_frame; box.word_wrap = True
-            for i, l in enumerate(lineas):
-                par = box.paragraphs[0] if i == 0 else box.add_paragraph()
-                par.text = "• " + l; par.font.size = Pt(20 if len(lineas) <= 3 else 15); par.space_after = Pt(8)
-        if tabla:
-            rows, cols = len(tabla), len(tabla[0])
-            t = s.shapes.add_table(rows, cols, Inches(0.6), Inches(1.4), Inches(12.1), Inches(0.5 * rows)).table
-            for i, fila in enumerate(tabla):
-                for j, c in enumerate(fila):
-                    t.cell(i, j).text = str(c)
-                    for par in t.cell(i, j).text_frame.paragraphs:
-                        par.font.size = Pt(13 if i else 14); par.font.bold = (i == 0)
-            t.columns[0].width = Inches(0.6)
-        return s
-    s = slide(TITULO, [SUB, "Medir · Transmitir · Guardar y mostrar · Predecir · Decidir y actuar · Resistir"])
-    slide("El proyecto y la ficha", [f"{k}: {v}" for k, v in FICHA[:6]])
-    slide("Arquitectura implementada", imagen=DIAGRAMA if DIAGRAMA.exists() else None,
-          lineas=["Cambio respecto de la mínima: un solo Arduino; el PC recibe a n1 por LoRa como n2"])
-    slide("1 · Medir y 2 · Transmitir", ["Nano 33 BLE Sense: temperatura, humedad y presión cada 2 s (millis, descarta NaN y fuera de rango)",
-          "Puente serie→MQTT: hora UTC, cola SQLite hasta el PUBACK, Last Will",
-          "Mosquitto con ACL por rol, bridge Raspberry↔Mac y enlace LoRa 915 MHz entre los dos LoRa-E5"])
-    slide("3 · Guardar y mostrar", ["FastAPI + SQLite en ambas máquinas; /api/estado, /lecturas, /decisiones, /stream, orden manual con token",
-          "Dashboard en vivo con aviso de sistema degradado y botón de orden manual con confirmación", "Más de 40 pruebas automáticas en GitHub Actions"])
-    slide("4 · Predecir", ["El líder exporta el dataset a Hugging Face cada 10 min", "GitHub Actions entrena un ridge y solo publica model.json si gana a la persistencia",
-          (f"Resultado: MAE {MM['modelo']} vs {MM['pers']} (persistencia)" if MM else "Resultado (108 ejemplos): MAE modelo 0,286 vs persistencia 0,112 → la compuerta no lo publicó")])
-    slide("5 · Decidir y actuar: el agente", ["Reglas sin LLM: observa → proyecta → decide → actúa → recuerda",
-          "Prueba real: tendencia 0,085 °C/min, cruce en 10,2 min → «encender 120 s» → LED encendido",
-          "Guardarraíles: 4 acciones/h, 5 min entre acciones, máximo 300 s; nunca toca firmware ni umbrales"])
-    slide("6 · Resistir: pruebas de caos", tabla=[["#", "Falla", "Resultado medido"]] + [[a, b, c] for a, b, c, _ in CAOS])
-    slide("Análisis", [q + " — " + a.split(". ")[0] + "." for q, a in ANALISIS[:4]])
-    slide("Limitaciones y siguientes pasos", PENDIENTES)
-    out = RAIZ / "docs" / "presentacion.pptx"; p.save(out); print(f"{out.relative_to(RAIZ)} generado ({len(p.slides)} diapositivas)")
+    # 1. Portada institucional compacta, basada en la Solemne 2.
+    s=p.slides.add_slide(p.slide_layouts[6]);portada=RECURSOS/"portada_unab.jpg"
+    if portada.exists(): s.shapes.add_picture(str(portada),0,0,width=p.slide_width,height=p.slide_height)
+    else: rect(s,0,0,10.667,8,red)
+    text(s,"Solemne 3: arquitectura IoT con agente",2.58,2.16,7.65,1.45,30,True,white)
+    text(s,SUB,2.58,3.64,7.65,.88,22,False,white)
+    rect(s,.65,4.63,9.4,.018,white)
+    text(s,"Programación de Microprocesadores · NRC 8339\nDocente: Efraín Campusano · Grupo B / eq01\n10 de diciembre de 2026",.75,4.82,9.2,1.15,16,False,white,PP_ALIGN.CENTER)
+    text(s,"Integrantes: "+", ".join(INTEGRANTES),.65,6.55,9.4,.9,16,False,white)
+    text(s,"1",9.85,7.55,.4,.3,11,False,white,PP_ALIGN.RIGHT)
+    s=slide("Índice", "Programación de Microprocesadores · Equipo eq01");
+    for i,(num,t,desc) in enumerate([("01","Contexto y arquitectura","Problema, montaje y adquisición"),("02","Medir y transmitir","Sensores, LoRa y MQTT"),("03","Guardar y mostrar","Backend, panel web y respaldo"),("04","Predecir","Modelo, referencia y resultados"),("05","Decidir y actuar","Agente y límites"),("06","Resistir","Pruebas de caos y conclusiones")]):
+        y=1.25+i*.98;text(s,num,.5,y,.75,.4,22,True,red);text(s,t,1.4,y,4.25,.42,22,True);text(s,desc,5.65,y+.02,4.4,.55,17,False,gray)
+    s=slide("Contextualización y objetivos");block(s,"Problema","La temperatura de la carga electrónica puede aumentar durante la exposición ambiental.",.45,1.35,4.75,2.45);block(s,"Objetivo","Monitorear las variables ambientales y anticipar un riesgo térmico mediante una alerta.",5.45,1.35,4.75,2.45);label(s,"Alcance del prototipo",.45,4.15,9.7);text(s,"El LED representa una acción de protección; no enfría los componentes.\nLa validación se limita al montaje y ensayos documentados.",.45,4.65,9.6,1.7,20)
+    s=slide("Componentes y variables", "Figura 1. Montaje: fotografía del equipo. Sensores: [1–3].");
+    if MONTAJE.exists():image(s,MONTAJE,.45,1.2,3.1,5.8)
+    x=3.75 if MONTAJE.exists() else .45;w=6.45 if MONTAJE.exists() else 9.75
+    text(s,"Arduino Nano 33 BLE Sense",x,1.35,w,.55,22,True,red);text(s,"HTS221: temperatura y humedad\nLPS22HB: presión atmosférica\nLED RGB integrado: alerta térmica",x,1.98,w,1.7,19);text(s,"Raspberry Pi 3 B+ y PC/Mac",x,4.0,w,.5,20,True,red);text(s,"Dos módulos LoRa-E5, enlace a 915 MHz.\nUn solo origen físico de medición.",x,4.65,w,1.6,18)
+    s=slide("Arquitectura implementada", "Figura 2. Diagrama de arquitectura del repositorio [4].");
+    if DIAGRAMA.exists():image(s,DIAGRAMA,.4,1.23,9.86,4.78)
+    text(s,"El PC recibe una copia de n1 por LoRa y la publica como n2. Existe respaldo de servicios, pero no un segundo sensor independiente.",.5,6.15,9.7,1.05,19,True)
+    s=slide("1 · Medir y 2 · Transmitir");block(s,"Adquisición","Una lectura cada 2 s (0,5 Hz).\nmillis() permite atender sensores y órdenes sin bloquear el ciclo.",.45,1.3,4.75,2.72);block(s,"Comunicación","USB serie hacia la Raspberry; LoRa reenvía una copia al PC. MQTT distribuye mensajes a los servicios.",5.45,1.3,4.75,2.72);block(s,"QoS 1","Entrega al menos una vez. La cola local conserva telemetría hasta la confirmación del broker.",.45,4.3,4.75,2.65);block(s,"Seguridad","Listas de control de acceso (ACL); las órdenes se validan por identificador, acción y vencimiento.",5.45,4.3,4.75,2.65)
+    s=slide("3 · Guardar y mostrar", "Fuente: código y CI (ejecución 47933448807) [4].");block(s,"Backend","FastAPI ofrece consultas y órdenes; SQLite almacena las lecturas en cada máquina.",.45,1.35,4.75,2.6);block(s,"Panel web","Muestra mediciones, estado, líder, predicción y actuador. Actualización mediante eventos del servidor (SSE).",5.45,1.35,4.75,2.6);block(s,"Liderazgo","Raspberry: latido cada 5 s. PC: respaldo tras 15 s de ausencia. Relevo observado: 12 s.",.45,4.25,4.75,2.65);block(s,"Pruebas de software","42 pruebas Python aprobadas y compilación del firmware exitosa en integración continua.",5.45,4.25,4.75,2.65)
+    s=slide("4 · Predecir: evaluación del modelo", "Tabla 1. modelo.txt y Actions: 47887030380, 48000574097 y 48136558157 [4].");text(s,"Horizonte: 10 min · MAE: error absoluto medio (menor es mejor)",.45,1.24,9.75,.6,18,True);table(s,[["Ensayo","Ejemplos","Ridge (°C)","Persistencia (°C)"]]+[[i,n,decimal(m),decimal(b)] for i,(_,n,m,b,_) in enumerate(CORRIDAS,1)],[1.45,2.1,2.8,3.4],.45,2.0,3.45,17);text(s,("La persistencia obtuvo menor error. La compuerta conservó la referencia de respaldo." if not MM else "Las corridas históricas no superaron la referencia; la presencia de un modelo no acredita su despliegue."),.48,5.8,9.65,1.05,20,True,red)
+    s=slide("5 · Decidir y actuar", "Fuente: agente/agente.py, proyecto.json, politicas.json y caos6.txt [4].");text(s,"Observar  →  Proyectar  →  Decidir  →  Actuar  →  Recordar",.45,1.25,9.75,.85,22,True,red);block(s,"Ensayo térmico","29,13 °C; tendencia de +0,085 °C/min.\nCruce proyectado en 10,2 min; orden de 120 s.",.45,2.2,4.75,2.8);block(s,"Guardarraíles","Política local: 2 acciones/h, 15 min entre acciones, máximo 120 s. Ficha: 4/h, 5 min, 300 s.",5.45,2.2,4.75,2.8);text(s,"Modo seguro: 60 s sin contacto; alerta local sobre 35 °C.\nEl modelo de lenguaje (LLM) es opcional; Drive se ensayó con un sustituto local.",.48,5.35,9.7,1.5,19)
+    s=slide("6 · Resistir: pruebas de caos (1–4)","Tabla 2. Registros caos1.txt a caos4.txt [4].");table(s,[["N.º","Falla","Resultado / alcance"],["1","USB (software)","n1 offline: 1 s; recuperación: 4 s. No hay sensor n2 independiente."],["2","Líder (servicios)","PC asume en 12 s; Raspberry retorna en 7 s. Ambos nodos sin datos."],["3","Mosquitto","9 mensajes en cola, luego 0; 34 lecturas sin saltos en el tramo."],["4","Internet (ruta)","80 s aprox.; medición y orden manual continúan. Sin evidencia de sincronización posterior del agente."]],[.6,2.2,6.95],.45,1.35,5.35,16);text(s,"Las pruebas 1, 2 y 4 se indujeron por software.",.45,6.87,9.7,.45,14,True,gray)
+    s=slide("6 · Resistir: pruebas de caos (5–7)","Tabla 3. Registros caos5.txt a caos7.txt y modo-seguro.txt [4].");table(s,[["N.º","Falla","Resultado / alcance"],["5","Orden inválida","ACL: publicación no entregada; orden vencida descartada por el puente."],["6","Calentar sensor","Cruce proyectado; orden aceptada y LED encendido según registro. Drive simulado."],["7","Clave LLM inválida","El agente sigue en modo reglas; decisión de no actuar."]],[.6,2.2,6.95],.45,1.35,4.6,16);text(s,"Modo seguro: cambio observado tras 60 s en un ensayo adicional. La prueba de decisión utilizó un sustituto local de Drive.",.45,6.2,9.7,1,17,True)
+    s=slide("Discusión y conclusiones");block(s,"Resultados","Comunicación y respuesta del LED registradas. El respaldo mantiene servicios; la compuerta evita publicar un modelo inferior.",.45,1.3,4.75,3.0);block(s,"Limitaciones","Una sola fuente sensorial limita la continuidad de adquisición. Los ensayos de integración externa utilizaron Drive simulado.",5.45,1.3,4.75,3.0);label(s,"Siguientes pasos",.45,4.65,9.7);text(s,"Ampliar los datos térmicos, conservar el origen de cada medición e incorporar una segunda fuente sensorial independiente.",.45,5.2,9.65,1.35,20)
+    s=slide("Referencias", "Fuentes técnicas y registros experimentales.");
+    for i,(lab,url) in enumerate(FUENTES):
+        y=1.25+i*1.02;text(s,lab,.48,y,9.65,.62,16,False)
+        if url:
+            tf=text(s,url if i!=3 else REPO,.48,y+.62,9.65,.29,10,False,gray);tf.paragraphs[0].runs[0].hyperlink.address=url
+    text(s,"Evidencias experimentales: docs/evidencia/ y GitHub Actions. Identidad gráfica: Universidad Andrés Bello.",.48,6.65,9.65,.65,15,False,gray)
+    out=RAIZ/"docs"/"presentacion.pptx";p.save(out);print(f"docs/presentacion.pptx generado ({len(p.slides)} diapositivas)")
 
-if __name__ == "__main__":
+if __name__=="__main__":
     informe(); presentacion()

@@ -104,6 +104,7 @@ Todas en `.env` (local) y en GitHub Secrets/Variables (Actions). Lista completa 
 ## Herramientas de IA usadas
 - **Claude Code (Anthropic):** generó la base inicial del repositorio (estructura, documentación y esqueletos) y la implementación del software (puente, backend, dashboard, modelo, agente, Apps Script, pruebas y workflows). Cada integrante revisa y debe poder explicar la parte de su rol.
 - Claude Code también configuró el firmware del Nano 33 (`firmware/nodo_n1`), el salto LoRa (`puente/lora.py`), el broker Mosquitto con bridge, los servicios en la Raspberry y el Mac, y registró las pruebas de caos.
+- - **ChatGPT (OpenAI):** se utilizó como apoyo para la revisión de la coherencia entre el código, la documentación y evidencias experimentales, la actualización de la redacción y el formato del informe técnico y la presentación, y la adaptación del script `tools/construir_entregables.py`. Se incorporó una validación multiplataforma del número de páginas del informe y se documentaron las dependencias necesarias para su generación.
 - _TODO: agregar cada herramienta de IA adicional que use el equipo y para qué._
 
 ## Código reutilizado

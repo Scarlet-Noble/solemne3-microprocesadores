@@ -11,17 +11,30 @@
 6. Sin hardware: `bash tools/demo.sh` levanta todo simulado en un solo comando (http://localhost:8000, token `demo`).
 
 ## Informe (PDF ≤ 6 páginas) y presentación
-Hay un **borrador de los dos** en `docs/informe.pdf` (3 páginas) y `docs/presentacion.pptx` (10 diapositivas). Se generan con:
+Los entregables actualizados se encuentran en docs/informe.pdf (6 páginas) y docs/presentacion.pptx (13 diapositivas).
+
+Ambos archivos se generan mediante el script tools/construir_entregables.py.
+
+Instalación de dependencias:
 
 ```sh
-pip install reportlab python-pptx
+python -m pip install -r tools/requirements-entregables.txt
+```
+Generación de los entregables:
+
+```sh
 python tools/construir_entregables.py
 ```
+El generador incorpora la validación automática del límite de seis páginas del informe y utiliza los recursos gráficos institucionales ubicados en docs/recursos_unab/.
 
-El texto está en `tools/construir_entregables.py` (ficha, resultados de caos, respuestas de análisis, pendientes). Pueden **editarlo ahí y regenerar**, o rehacer los archivos a mano partiendo de esos borradores. Lo que conviene que revisen y mejoren:
-- Las respuestas a las 7 preguntas de análisis (datos propios, sección 5 del informe): cada integrante debe poder defender las que tocan su rol.
-- Capturas del dashboard y de las pruebas de caos (no hay capturas todavía, solo logs).
-- El diseño de la presentación (hoy es sencillo) y el guion de lo que dirá cada integrante.
+Las siete preguntas de análisis se encuentran desarrolladas dentro de las secciones correspondientes del informe. Los resultados experimentales se documentan mediante los registros disponibles en docs/evidencia/ y las ejecuciones de GitHub Actions.
+
+Para actualizar el contenido o el formato de los entregables, se recomienda modificar tools/construir_entregables.py y regenerar ambos archivos, manteniendo la coherencia entre ellos.
+
+Aspectos que debe revisar el equipo:
+- Las respuestas a las siete preguntas de análisis: cada integrante debe poder explicar los fundamentos y resultados del proyecto.
+- Incorporación de capturas del dashboard y de las pruebas de caos.
+- Distribución del guion de exposición entre los integrantes.
 
 ## Qué no depende del código
 | Pendiente | Quién |
