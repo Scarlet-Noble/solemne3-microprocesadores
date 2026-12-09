@@ -1,8 +1,16 @@
-# Prueba 7 — clave del LLM inválida (2026-12-07T17:30:42Z)
-$ GEMINI_API_KEY=clave-invalida python agente/agente.py --origen backend (SIN --sin-llm)
-WARNING agente: LLM no disponible (HTTPError): modo reglas
-[percibir]  1813 lecturas de backend · modelo ninguno (persistencia) · memoria 3 corridas
-[predecir]  temp_c 28.14 · a 10 min: 28.14 (persistencia) · tendencia -0.038/min · cruza en None min
-[decidir]   ninguna · sin riesgo: temp_c = 28.1
-[actuar]    decision.json e informe eqXX-20261207T1730 → Drive
-[recordar]  memoria.jsonl actualizada · anterior: acertó modelo (real 28.32)
+# Prueba 7 — invalidar la clave del LLM (hardware real, 2026-12-09, hora local UTC-3)
+La Raspberry no tiene configurada ninguna clave de Gemini y su servicio del agente corre con «--sin-llm». Para probar la caída del LLM de verdad,
+se lanzó el agente a mano en la Raspberry SIN «--sin-llm» y con GEMINI_API_KEY=clave-invalida-caos7 (una clave falsa), con Drive real:
+
+18:41:56  agente.py --origen backend --backend http://localhost:8000 --modelo datos/model.json
+  WARNING agente: LLM no disponible (HTTPError): modo reglas
+  [percibir]  1019 lecturas de backend · modelo ninguno (persistencia) · memoria 7 corridas
+  [predecir]  temp_c 36.61 · a 10 min: 36.61 (persistencia) · tendencia 0.464/min · cruza en 0.0 min
+  [decidir]   ninguna · temp_c = 36.6, ya sobre el umbral 30.0; acción bloqueada: faltan minutos para cumplir 5 min entre acciones
+  [actuar]    decision.json e informe eq01-20261209T2142 → Drive
+  [recordar]  memoria.jsonl actualizada
+
+Resultado: el LLM rechaza la clave (HTTPError), el agente avisa «modo reglas» y decide igual: proyecta, aplica los guardarraíles y escribe
+decisión, informe y memoria en Drive. Aquí la decisión fue «ninguna» porque el mínimo de 5 min entre acciones (política de la ficha)
+bloqueaba otra acción 2 min después de encender el LED; la prueba muestra que el agente sigue funcionando sin LLM, no que tenga que accionar.
+El LLM es opcional (solo redacta el informe): sin él, las reglas deciden todo.
