@@ -1,10 +1,11 @@
 # Agente eq01
 
-> Copia de referencia de `Agente_eq01/agente.md` en Drive. Actualicen los valores al aprobar la ficha.
+> Copia de referencia de `Agente_eq01/agente.md` en Drive. Valores de la ficha aprobada (docs/ficha.md).
 
 ## Objetivo
-Vigilar la variable crítica del proyecto (`humedad_suelo_pct` en el ejemplo del invernadero) y
-evitar que cruce el umbral de la ficha, accionando el actuador **antes** de que ocurra.
+Proyecto: globo con enlace LoRa. La carga se calienta al sol y la electrónica necesita aviso antes
+de pasar su límite térmico. El agente vigila la temperatura (`temp_c`) y evita que cruce 30 °C sin
+aviso, accionando el actuador **antes** de que ocurra.
 
 ## Qué percibe
 - Las lecturas recientes de los nodos (dataset en Hugging Face o el backend local).
@@ -12,9 +13,10 @@ evitar que cruce el umbral de la ficha, accionando el actuador **antes** de que 
 - Su memoria (`memoria.jsonl`): qué decidió antes y si acertó.
 
 ## Cómo decide (reglas, sin LLM)
-1. Si la variable ya cruzó el umbral, o la tendencia de 30 min lo cruza en menos de 30 min,
-   o el modelo predice cruzarlo → acción correctiva (`encender` la bomba) por la duración máxima.
-2. Si volvió a lo normal después de una acción → `apagar` (estado seguro).
+1. Si `temp_c` ya superó 30 °C, o la tendencia de 30 min la proyecta sobre 30 °C en menos de 30 min,
+   o el modelo predice cruzarlo → acción correctiva (`encender` el LED de alerta del Nano 33) por la
+   duración máxima (300 s).
+2. Si la temperatura volvió bajo el umbral después de una acción → `apagar` (estado seguro).
 3. Si no hay riesgo → no hace nada, pero deja informe y memoria.
 
 ## Qué puede hacer (herramientas)
@@ -23,6 +25,10 @@ evitar que cruce el umbral de la ficha, accionando el actuador **antes** de que 
 - Agregar una línea a `memoria.jsonl`.
 - Enviar una alerta (Telegram), como máximo `alertas_por_hora`.
 - Proponer cambios de umbral en el informe.
+
+## Límites (ficha)
+- Máximo 4 acciones por hora, con 5 min como mínimo entre ellas, y 300 s encendido por acción.
+- El LED representa la acción de protección (no hay actuador natural en un globo).
 
 ## Qué NO puede hacer
 - Cambiar el firmware, los umbrales de un nodo, `agente.md` ni `politicas.json`.

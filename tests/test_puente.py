@@ -66,12 +66,12 @@ def test_decision_vencida_se_rechaza(tmp_path):
 def test_limites_de_acciones(tmp_path):
     a = Almacen(tmp_path / "a.db")
     ahora = ahora_utc()
-    a.registrar_accion("x1", ahora - timedelta(minutes=5))
+    a.registrar_accion("x1", ahora - timedelta(minutes=2))  # ficha: mín. 5 min entre acciones
     orden, reg = evaluar_decision(_decision("eq01-2"), POL, a, ahora, None)
     assert orden is None and "tiempo mínimo" in reg["motivo_rechazo"]
     a2 = Almacen(tmp_path / "b.db")
-    a2.registrar_accion("x1", ahora - timedelta(minutes=50))
-    a2.registrar_accion("x2", ahora - timedelta(minutes=20))
+    for i, minutos in enumerate((50, 38, 26, 14)):  # ficha: 4 acciones por hora
+        a2.registrar_accion(f"x{i}", ahora - timedelta(minutes=minutos))
     orden, reg = evaluar_decision(_decision("eq01-3"), POL, a2, ahora, None)
     assert orden is None and "por hora" in reg["motivo_rechazo"]
 
