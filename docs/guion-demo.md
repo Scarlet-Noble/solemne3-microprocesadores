@@ -30,6 +30,11 @@ Si la Raspberry cae en la prueba 2, el Nano pasa a estado seguro a los 60 s y re
 ## Video de respaldo (≤ 5 min)
 Grabar la pantalla (Cmd+Shift+5) siguiendo el «Ciclo completo» y las pruebas 1, 2 y 6, que son las que mejor se ven. Guardar el archivo fuera del repositorio y enlazarlo en el README.
 
+**Guion automático:** `python tools/guion_video.py` muestra un título por escena y ejecuta los comandos en vivo (ciclo completo, orden manual,
+pruebas 5, 7 y 1). Solo hay que pulsar ENTER una vez y grabar. Las acciones físicas (calentar el sensor, desconectar el USB) salen con cuenta regresiva.
+`--ensayo` comprueba que todo responde sin cambiar nada; `--seco` imprime el plan; `--con-caos3` agrega el corte de Mosquitto (pide la clave sudo de la Raspberry,
+que no se guarda). Dejar pasar ≥ 10 min desde cualquier orden manual y ≥ 5 min desde la última acción del agente antes de grabar. Duración ≈ 4 min 10 s más las acciones físicas.
+
 ## Riesgos conocidos
 - La Raspberry 3 B+ reporta bajo voltaje: usar una fuente de 5 V ≥ 2,5 A.
 - El hotspot del iPhone cambia las IP: usar los nombres `.local`; mantener el iPhone cerca y con el hotspot encendido.
