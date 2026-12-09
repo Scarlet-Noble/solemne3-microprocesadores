@@ -56,10 +56,14 @@ Una misma persona lleva Backend y Frontend. Cada integrante lidera un rol, pero 
 
 | Integrante | Rol | GitHub |
 |---|---|---|
-| _TODO_ | Hardware y firmware | |
-| _TODO_ | Redes y MQTT | |
-| _TODO_ | Backend y Frontend | |
-| _TODO_ | Datos y agente | |
+| Vicente Abarca | _por confirmar_ | Scarlet-Noble |
+| Javera Moran | _por confirmar_ | |
+| Javier Farias | _por confirmar_ | |
+| Uriel Navarrete | _por confirmar_ | runawaydark |
+| Guillermo Navarro | _por confirmar_ | |
+| Gianella Catalan | _por confirmar_ | |
+
+Los cuatro roles (Hardware y firmware · Redes y MQTT · Backend y Frontend · Datos y agente) se reparten entre los seis integrantes; cada uno debe poder explicar cualquier parte.
 
 ## Instalación por parte
 - **Firmware (nodo n1, Arduino Nano 33 BLE Sense):** librerías `Arduino_HTS221` y `Arduino_LPS22HB`.
@@ -104,8 +108,8 @@ Todas en `.env` (local) y en GitHub Secrets/Variables (Actions). Lista completa 
 ## Herramientas de IA usadas
 - **Claude Code (Anthropic):** generó la base inicial del repositorio (estructura, documentación y esqueletos) y la implementación del software (puente, backend, dashboard, modelo, agente, Apps Script, pruebas y workflows). Cada integrante revisa y debe poder explicar la parte de su rol.
 - Claude Code también configuró el firmware del Nano 33 (`firmware/nodo_n1`), el salto LoRa (`puente/lora.py`), el broker Mosquitto con bridge, los servicios en la Raspberry y el Mac, y registró las pruebas de caos.
-- _TODO: agregar cada herramienta de IA adicional que use el equipo y para qué._
+- No usamos otras herramientas de IA. El LLM del agente (Gemini u Ollama) es opcional; sin clave, el agente decide solo con reglas.
 
 ## Código reutilizado
 - El script de chat LoRa de la clase (`lora_chat.py`, comandos AT del LoRa-E5 en modo TEST) se tomó como referencia para la configuración y el protocolo de `puente/lora.py`.
-- _TODO: citar aquí cualquier otro código de la clase que se reutilice._
+- No reutilizamos otro código de la clase.
