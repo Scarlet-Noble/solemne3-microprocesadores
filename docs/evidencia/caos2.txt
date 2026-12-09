@@ -1,9 +1,19 @@
-# Prueba 2 — la máquina líder (Raspberry) deja de funcionar (2026-12-07T17:33:15Z)
-Simulación: se detienen el puente y el backend de la Raspberry (no se apaga la máquina: no hay forma de volver a encenderla a distancia).
-Antes: raspberry True {'n1': True, 'n2': True}
-t=0 s: Raspberry detenida
-t=12 s: pc True {'n1': False, 'n2': False}  <-- el PC asumió como líder
-Dashboard del PC sigue respondiendo: 200
-t=42 s: pc True {'n1': False, 'n2': False}
---- Raspberry vuelve
-t=+7 s tras reiniciar: raspberry True {'n1': True, 'n2': True}  <-- recupera el liderazgo
+# Prueba 2 — apagar la máquina líder (hardware real, 2026-12-09, hora local UTC-3)
+La Raspberry era la líder (latido retenido cada 5 s; el PC es el respaldo). Se apagó con `shutdown -h now` (apagado ordenado, no corte de corriente).
+Monitor en el PC: consulta http://localhost:8000/api/estado cada 1 s.
+
+18:59:31  antes: líder = raspberry (latido 0,3 s), n1 y n2 en línea, LED apagado; dashboard del PC responde
+18:59:36  `shutdown -h now` en la Raspberry (t = 0 s)
+18:59:37  n1 fuera de línea en el dashboard del PC (+1 s: el puente de la Raspberry se detuvo y el Nano perdió la alimentación USB)
+18:59:44  n2 fuera de línea (+8 s: n2 llega por LoRa desde la Raspberry, también apagada)
+18:59:51  el latido de la Raspberry lleva 15,5 s sin llegar: «vivo = False» (regla: 15 s sin latido)
+18:59:52  el PC publica su propio latido y pasa a líder = pc (+16 s respecto de `shutdown`; requisito: < 30 s)
+          El dashboard del PC siguió respondiendo todo el tiempo (/api/salud → backend ok, broker conectado, maquina = pc)
+
+Resultado: el respaldo asume como líder en ≈16 s y el dashboard sigue disponible desde la otra máquina.
+
+Salvedades para la defensa:
+  - Se hizo un apagado ordenado, no un corte de corriente.
+  - El Nano se alimenta por el USB de la Raspberry, así que al apagarla el LED queda apagado por falta de energía; no se pudo observar el modo seguro
+    del firmware (60 s sin orden ni latido), que sí se demuestra en docs/evidencia/modo-seguro.txt.
+  - Con la Raspberry apagada n1 y n2 no tienen datos (n2 depende de n1 por LoRa); el PC lidera pero no recibe lecturas hasta que la Raspberry vuelve.
