@@ -12,6 +12,14 @@ Monitor en el PC: consulta http://localhost:8000/api/estado cada 1 s.
 
 Resultado: el respaldo asume como líder en ≈16 s y el dashboard sigue disponible desde la otra máquina.
 
+Recuperación (la Raspberry se volvió a conectar a la corriente sin ninguna otra intervención):
+18:59:57  la Raspberry arranca (uptime -s)
+19:00:20  puente: «Arduino conectado» (el Nano vuelve a tener energía y datos)
+19:00:24  puente: «ROL: raspberry es ahora LÍDER» (prioridad 1: recupera el liderazgo)
+19:00:43  el dashboard del PC ve líder = raspberry con latido vivo (+46 s tras arrancar la Raspberry; el PC le devolvió el liderazgo solo)
+19:00:48  n2 en línea · ≈19:00:54  n1 y n2 en línea en ambos dashboards
+Resultado de la recuperación: sin reiniciar nada a mano, el sistema vuelve a su estado normal (Raspberry líder, n1 y n2 en línea) ≈ 1 min tras reconectar la Raspberry.
+
 Salvedades para la defensa:
   - Se hizo un apagado ordenado, no un corte de corriente.
   - El Nano se alimenta por el USB de la Raspberry, así que al apagarla el LED queda apagado por falta de energía; no se pudo observar el modo seguro
