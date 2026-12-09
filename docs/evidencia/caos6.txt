@@ -1,15 +1,23 @@
-# Prueba 6 — provocar la condición que vigila el agente (2026-12-07, ~17:02Z)
-Se calentó el sensor del Nano con la mano; temperatura subió de 28,3 °C a 30,5 °C en ~30 s.
+# Prueba 6 — provocar la condición que vigila el agente (hardware real, 2026-12-09, hora local UTC-3)
+Se calentó el sensor del Nano 33 con la mano. Umbral de la ficha: temp_c > 30 °C, proyección a 30 min. El agente corre en modo reglas (sin LLM).
 
-[percibir]  677 lecturas de backend · modelo ninguno (persistencia) · memoria 2 corridas
-[predecir]  temp_c 29.13 · a 10 min: 29.13 (persistencia) · tendencia 0.085/min · cruza en 10.2 min
-[decidir]   encender 120 s · la tendencia cruza el umbral 30.0 en 10.2 min (< 30)
-[actuar]    decision.json e informe eqXX-20261207T1702 → Drive
-[recordar]  memoria.jsonl actualizada
+18:28:46  temp 28,8 °C · decisión del agente: «ninguna · sin riesgo»
+18:29:07  temp 31,9 °C (el sensor ya cruzó 30 °C)
+18:29:47  corrida del agente (disparada a mano): proyección temp_c 29,6 °C con tendencia 0,124 °C/min → «cruza en 3,5 min»
+          decisión: encender 300 s · motivo «la tendencia cruza el umbral 30.0 en 3.5 min (< 30)» · decision.json e informe eq01-20261209T2129 → Drive
+18:29:33  puente: decisión «rechazada: orden manual vigente (manda 10 min sobre el agente)». Causa: unos minutos antes, en la prueba 5,
+          se publicó a propósito una orden con origen «manual» (vencida). El puente cuenta como «manual vigente» toda orden con ese origen,
+          aunque luego se descarte por vencida. El LED NO se encendió. La regla «manual manda 10 min» funcionó como está diseñada.
+18:34:29  segunda corrida (temporizador de 5 min): vuelve a decidir «encender» y vuelve a rechazarla el puente (manual vigente hasta 18:37:55)
+18:38:20  tercera corrida: temp 38,0 °C → «ninguna · acción bloqueada: faltan minutos para cumplir 5 min entre acciones»
+          (la memoria cuenta las decisiones de las 18:29 y 18:34 como acciones, aunque no llegaron al LED)
+18:40:14  cuarta corrida (pasados los 5 min): decisión eq01-20261209T2140 «encender 300 s · temp_c = 37,9, ya sobre el umbral 30,0»
+          puente: «decisión aceptada» → «orden → Arduino (encender 300s, origen agente)»
+          API: actuador led_alerta = «encendido» (ts 21:40:14Z); LED rojo del Nano encendido.
+          Informe eq01-20261209T2140.md y memoria.jsonl escritos en la carpeta Agente_eq01/ de Drive (id determinista: equipo + hora).
 
-Puente (Raspberry, líder):
-14:02:06 puente: orden eqXX-20261207T1702 → Arduino (encender 120s, origen agente)
-14:02:06 puente: decision: decisión eqXX-20261207T1702: aceptada
-/api/estado → actuador: {'nombre': 'led_alerta', 'estado': 'encendido', 'nodo': 'n1', 'ts': '2026-12-07T17:02:06Z'}
-
-Nota: en esta ejecución el Drive era el falso (tools/drive_falso.py); falta repetirla con el Apps Script real.
+Resultado: el agente detectó la tendencia, decidió, el puente validó contra politicas.json y el LED se encendió; el informe quedó en Drive.
+Observaciones honestas para la defensa:
+  - Los guardarraíles se vieron actuar en vivo: orden manual con prioridad (10 min) y mínimo de 5 min entre acciones.
+  - La alerta por Telegram no se envió (alerta: no): no hay TELEGRAM_BOT_TOKEN configurado.
+  - Mejora pendiente: las decisiones rechazadas por el puente cuentan en la memoria como acciones, y una orden manual vencida activa la prioridad manual.
