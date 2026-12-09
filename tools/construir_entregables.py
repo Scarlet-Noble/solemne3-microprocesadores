@@ -103,7 +103,7 @@ FUENTES = [
     ("[1] Arduino. (s. f.). Nano 33 BLE Sense. Documentación de la placa.", "https://docs.arduino.cc/hardware/nano-33-ble-sense"),
     ("[2] STMicroelectronics. (s. f.). HTS221: sensor de humedad y temperatura. Ficha técnica.", "https://www.st.com/en/mems-and-sensors/hts221.html"),
     ("[3] STMicroelectronics. (s. f.). LPS22HB: barómetro digital. Ficha técnica.", "https://www.st.com/resource/en/datasheet/lps22hb.pdf"),
-    ("[4] Equipo eq01. (2026). Repositorio, código y registros experimentales (revisión 02bd0ae).", REPO+"/tree/"+COMMIT),
+    ("[4] Equipo eq01. (2026). Repositorio, código y registros experimentales (versión v1.0).", REPO+"/tree/"+COMMIT),
     ("[5] Google for Developers. (s. f.). Google Drive API: resolución de errores de almacenamiento.", "https://developers.google.com/workspace/drive/api/guides/handle-errors"),
 ]
 

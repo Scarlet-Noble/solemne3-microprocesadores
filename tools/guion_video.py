@@ -16,6 +16,7 @@ Uso:
   python tools/guion_video.py --escenas 1,2,3    # solo algunas
   python tools/guion_video.py --con-caos3        # agrega el corte de Mosquitto (pide la clave sudo de la Raspberry)
   python tools/guion_video.py --seco             # imprime lo que haría, sin ejecutar nada
+  python tools/guion_video.py --demo-corta       # solo el ciclo completo (escenas 3, 5 y 6), ≈ 1 min 40 s: la demo corta de la defensa
 
 Variables opcionales: PI (por defecto kali.local), PI_SUDO (clave sudo de la Raspberry; si falta y se usa --con-caos3, se pregunta).
 No guarda ni imprime claves; lee API_TOKEN y las credenciales MQTT del .env local.
@@ -280,11 +281,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--escenas"); ap.add_argument("--con-caos3", action="store_true")
     ap.add_argument("--ensayo", action="store_true"); ap.add_argument("--seco", action="store_true")
+    ap.add_argument("--demo-corta", action="store_true", help="solo el ciclo completo (escenas 3, 5 y 6), ≈ 1 min 40 s")
     a = ap.parse_args(); SECO = a.seco
     cargar_env()
     if a.ensayo:
         sys.exit(0 if ensayo() else 1)
-    plan = [int(x) for x in a.escenas.split(",")] if a.escenas else list(BASE)
+    plan = [int(x) for x in a.escenas.split(",")] if a.escenas else ([3, 5, 6] if a.demo_corta else list(BASE))
     if a.con_caos3 and 10 not in plan:
         plan.insert(plan.index(11) if 11 in plan else len(plan), 10)
     if 10 in plan and not os.environ.get("PI_SUDO") and not SECO:

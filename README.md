@@ -58,11 +58,11 @@ Una misma persona lleva Backend y Frontend. Cada integrante lidera un rol, pero 
 | Integrante | Rol | GitHub |
 |---|---|---|
 | Vicente Abarca | _por confirmar_ | Scarlet-Noble |
-| Javera Moran | _por confirmar_ | |
-| Javier Farias | _por confirmar_ | |
+| Javiera Morán | _por confirmar_ | |
+| Javier Farías | _por confirmar_ | |
 | Uriel Navarrete | _por confirmar_ | runawaydark |
 | Guillermo Navarro | _por confirmar_ | |
-| Gianella Catalan | _por confirmar_ | |
+| Gianella Catalán | _por confirmar_ | |
 
 Los cuatro roles (Hardware y firmware · Redes y MQTT · Backend y Frontend · Datos y agente) se reparten entre los seis integrantes; cada uno debe poder explicar cualquier parte.
 
