@@ -48,7 +48,7 @@ def test_decidir_acciona_y_respeta_guardarrailes():
     proy = agente.proyectar(29.0, -0.2, None, CFG)
     d = agente.decidir(proy, 29.0, [], POL, ahora)
     assert d["accion"] == "encender" and 0 < d["duracion_s"] <= POL["duracion_max_s"]
-    memoria = [{"accion": "encender", "ts": iso(ahora - timedelta(minutes=5))}]
+    memoria = [{"accion": "encender", "ts": iso(ahora - timedelta(minutes=2))}]  # ficha: mín. 5 min entre acciones
     d = agente.decidir(proy, 29.0, memoria, POL, ahora)
     assert d["accion"] == "ninguna" and d["bloqueo"]
 

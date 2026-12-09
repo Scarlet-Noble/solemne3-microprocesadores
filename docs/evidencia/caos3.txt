@@ -1,13 +1,17 @@
-# Prueba 3 — detener Mosquitto en la Raspberry (2026-12-07T17:30:55Z)
-mosquitto DETENIDO 17:30:56
-mosquitto REINICIADO 17:31:37
-Dec 07 14:30:56 kali python[2984]: 2026-12-07 14:30:56,750 WARNING puente: MQTT nodo desconectado: Unspecified error
-Dec 07 14:30:56 kali python[2984]: 2026-12-07 14:30:56,751 WARNING puente: MQTT lider desconectado: Unspecified error
-Dec 07 14:30:56 kali python[2984]: 2026-12-07 14:30:56,755 WARNING puente: MQTT agente desconectado: Unspecified error
-Dec 07 14:31:16 kali python[2984]: 2026-12-07 14:31:16,196 INFO puente: estado: líder=False arduino=True cola=9 mqtt={'nodo': False, 'lider': False, 'agente': False}
-Dec 07 14:31:41 kali python[2984]: 2026-12-07 14:31:41,781 INFO puente: MQTT lider conectado
-Dec 07 14:31:41 kali python[2984]: 2026-12-07 14:31:41,783 INFO puente: MQTT agente conectado
-Dec 07 14:31:41 kali python[2984]: 2026-12-07 14:31:41,785 INFO puente: MQTT nodo conectado
-Dec 07 14:31:46 kali python[2984]: 2026-12-07 14:31:46,197 INFO puente: estado: líder=False arduino=True cola=0 mqtt={'nodo': True, 'lider': True, 'agente': True}
-raspberry (kali.local): lecturas=34 seq 1928..1961 saltos=[]
-pc (Mac, vía bridge): lecturas=34 seq 1928..1961 saltos=[]
+# Prueba 3 — detener Mosquitto en la Raspberry (hardware real, 2026-12-09, hora local UTC-3)
+Se detuvo `mosquitto` en la Raspberry (systemctl stop) durante 42 s y se volvió a iniciar. El Nano siguió conectado a la Raspberry.
+
+18:24:44  Mosquitto detenido. El puente pierde sus 3 conexiones MQTT (nodo, lider, agente) y sigue leyendo al Nano
+18:24:45  la Raspberry se declara «respaldo» (ya no puede publicar su latido)
+18:24:55  puente: cola=6  (las lecturas se guardan en la cola local)
+18:25:25  puente: cola=21 (la cola sigue creciendo, el Nano sigue enviando)
+18:25:26  Mosquitto iniciado de nuevo (42 s después)
+18:25:55  puente: cola=0, MQTT nodo/lider/agente conectados, la Raspberry vuelve a ser líder (≈ 29 s tras el reinicio)
+
+Saltos en seq (n1, desde el inicio de la prueba, consultado en la API de la Raspberry y en la del PC):
+  Raspberry: 49 lecturas, seq 27 → 75, saltos: ninguno
+  PC:        49 lecturas, seq 27 → 75, saltos: ninguno
+Las 21 lecturas encoladas durante el corte se reenviaron en orden al volver el broker; ambas máquinas tienen la serie completa.
+
+Resultado: el puente guarda en cola y reenvía al volver, sin saltos en seq. Recuperación del liderazgo ≈ 29 s tras reiniciar Mosquitto.
+(Nota: el seq del Nano empezó en 27 porque el Nano se reconectó en la prueba 1, minutos antes.)

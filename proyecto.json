@@ -1,5 +1,5 @@
 {
-  "_nota": "Fuente única de la configuración del proyecto. Valores según docs/ficha.md (pendiente de aprobación del docente).",
+  "_nota": "Fuente única de la configuración del proyecto. Valores según docs/ficha.md.",
   "equipo": "eq01",
   "proyecto": "Globo con enlace LoRa: alerta anticipada de temperatura alta",
   "nodos": {

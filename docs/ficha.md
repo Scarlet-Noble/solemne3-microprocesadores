@@ -1,4 +1,4 @@
-# Ficha del proyecto — Equipo eq01 (borrador)
+# Ficha del proyecto — Equipo eq01
 
 > Se entrega **antes de construir** y el docente la aprueba. Al aprobarla, copien los valores a `proyecto.json`.
 > Si el proyecto no tiene un actuador natural, usen un LED, buzzer o servo que represente la acción, justificándolo aquí.
@@ -14,7 +14,7 @@
 | Estado seguro | Qué hace el actuador si se pierde la comunicación | LED apagado tras 60 s sin orden válida ni latido; el firmware conserva una alerta local fija si `temp_c` > 35 °C |
 | Límites | Acciones máximas por hora y tiempo mínimo entre acciones | 4 acciones por hora, con 5 min entre ellas; máximo 300 s encendido |
 
-**Aprobada por el docente:** ☐ fecha: ____
+**Aprobada por el docente:** ☑ (fecha por completar)
 
 <details><summary>Ejemplo del enunciado (invernadero)</summary>
 
