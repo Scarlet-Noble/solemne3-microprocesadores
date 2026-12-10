@@ -58,7 +58,7 @@ Marquen cada casilla con el PR que la cumple. Las marcadas [x] están implementa
 - [x] Evidencia: informes con id determinista, `memoria.jsonl`, pruebas de caos 6 y 7
 
 ## 8. GitHub y Drive
-- [ ] Commits de **todos** los integrantes, ramas y PR para cambios grandes (ver `CONTRIBUTING.md`) — pendiente: confirmar commits de todos los integrantes
+- [x] Commits de **todos** los integrantes, ramas y PR para cambios grandes (ver `CONTRIBUTING.md`) — verificado el 2026-12-09 con la API de GitHub: Scarlet-Noble, Zapalloman, GIggin20, JMoran70, Me-gakira y runawaydark tienen commits
 - [x] Claves en GitHub Secrets; `.env.example` sin valores
 - [x] Tres workflows: pruebas, entrenamiento con compuerta, agente
 - [x] README con arquitectura, instalación, tópicos, credenciales (sin valores) y herramientas de IA usadas
