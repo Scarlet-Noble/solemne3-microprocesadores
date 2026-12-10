@@ -3,7 +3,7 @@
 Arquitectura IoT con agente aplicada a nuestro proyecto: los Arduino **miden**, la Raspberry y el PC **transmiten** por MQTT, el backend **guarda y muestra**, un modelo entrenado en GitHub Actions **predice**, un agente definido en Google Drive **decide y actúa**, y el sistema **resiste** las pruebas de caos sin reinicios manuales.
 
 > **Estado:** implementado y probado con hardware real (Nano 33 BLE Sense + Raspberry Pi + PC con enlace LoRa). Las siete pruebas de caos se ejecutaron el 2026-12-09 y sus registros están en [`docs/evidencia/`](docs/evidencia/). La ficha fue aprobada por el docente ([`docs/ficha.md`](docs/ficha.md)).
-> **Entrega:** 10-12-2026 · tag `v1.0` + carpeta `Agente_eq01/` en Drive · demo y defensa de 15 min.
+> **Entrega:** 2026-12-10 · tag `v1.0` + carpeta `Agente_eq01/` en Drive · demo y defensa de 15 min.
 > **Video de respaldo (≤ 5 min):** [carpeta de Drive con el video](https://drive.google.com/drive/folders/1-StWZDZi0p4y1HwJTBdV0WvUlyTrO5lP) (compartida con el docente).
 
 ## Empezar aquí
@@ -61,7 +61,7 @@ Una misma persona lleva Backend y Frontend. Cada integrante lidera un rol, pero 
 | Javiera Morán | _por confirmar_ | |
 | Javier Farías | _por confirmar_ | |
 | Uriel Navarrete | _por confirmar_ | runawaydark |
-| Guillermo Navarro | _por confirmar_ | |
+| Guillermo Navarro | _por confirmar_ | Me-gakira |
 | Gianella Catalán | _por confirmar_ | |
 
 Los cuatro roles (Hardware y firmware · Redes y MQTT · Backend y Frontend · Datos y agente) se reparten entre los seis integrantes; cada uno debe poder explicar cualquier parte.
