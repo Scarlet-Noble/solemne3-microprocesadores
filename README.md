@@ -58,7 +58,7 @@ Una misma persona lleva Backend y Frontend. Cada integrante lidera un rol, pero 
 | Integrante | Rol | GitHub |
 |---|---|---|
 | Vicente Abarca | _por confirmar_ | Scarlet-Noble |
-| Javiera Morán | _por confirmar_ | |
+| Javiera Morán | _por confirmar_ | JMoran70 |
 | Javier Farías | _por confirmar_ | |
 | Uriel Navarrete | _por confirmar_ | runawaydark |
 | Guillermo Navarro | _por confirmar_ | Me-gakira |
